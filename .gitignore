@@ -1,0 +1,13 @@
+*
+!.gitignore
+!bot.js
+!timers.js
+!bump.js
+!test.js
+!test-bump.js
+!Start.cmd
+!Setup.cmd
+!package.json
+!package-lock.json
+!README.txt
+!avatar.png
