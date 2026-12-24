@@ -1,0 +1,1127 @@
+[
+  {
+    "options": [],
+    "name": "streakhelp",
+    "description": "Show this private command guide",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "Show or refresh",
+            "value": "show"
+          },
+          {
+            "name": "Turn off",
+            "value": "off"
+          }
+        ],
+        "name": "action",
+        "description": "Default is show",
+        "required": false
+      }
+    ],
+    "name": "dashboard",
+    "description": "Publish or refresh the live timer dashboard, or turn it off",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "streakstats",
+    "description": "Public · Lifetime statistics and personal bests",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "streakstatsp",
+    "description": "Private · Lifetime statistics and personal bests",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "streakrecord",
+    "description": "Public · Personal best and time left to beat it",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "streakrecordp",
+    "description": "Private · Personal best and time left to beat it",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "max_value": 36500,
+        "min_value": 0,
+        "type": 4,
+        "name": "days",
+        "description": "Starting days (0 to 36500)",
+        "required": false
+      },
+      {
+        "max_value": 23,
+        "min_value": 0,
+        "type": 4,
+        "name": "hours",
+        "description": "Starting hours (0 to 23)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "minutes",
+        "description": "Starting minutes (0 to 59)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "seconds",
+        "description": "Starting seconds (0 to 59)",
+        "required": false
+      }
+    ],
+    "name": "editstreak",
+    "description": "Set the exact elapsed or remaining time without restarting",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "type": 3,
+        "name": "new_name",
+        "description": "New name for this timer and history",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "renamestreak",
+    "description": "Private · Rename a timer and all its past runs",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "undostop",
+    "description": "Reverse the latest stop and continue from when it stopped",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "min_value": 1,
+        "type": 4,
+        "name": "run",
+        "description": "Run number from /streakhistory",
+        "required": true
+      },
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "deletehistory",
+    "description": "Remove one numbered result from /streakhistory",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "streak",
+    "description": "Public · Check a streak or countdown",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "streakp",
+    "description": "Private · Check a streak or countdown",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "min_value": 1,
+        "type": 4,
+        "name": "page",
+        "description": "Page number",
+        "required": false
+      }
+    ],
+    "name": "streaks",
+    "description": "Public · List running and paused timers",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "min_value": 1,
+        "type": 4,
+        "name": "page",
+        "description": "Page number",
+        "required": false
+      }
+    ],
+    "name": "streaksp",
+    "description": "Private · List running and paused timers",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "min_value": 1,
+        "type": 4,
+        "name": "page",
+        "description": "Page number",
+        "required": false
+      }
+    ],
+    "name": "streakhistory",
+    "description": "Public · Past runs with end dates and durations",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "min_value": 1,
+        "type": 4,
+        "name": "page",
+        "description": "Page number",
+        "required": false
+      }
+    ],
+    "name": "streakhistoryp",
+    "description": "Private · Past runs with end dates and durations",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "choices": [
+          {
+            "name": "Count up",
+            "value": "up"
+          },
+          {
+            "name": "Count down",
+            "value": "down"
+          }
+        ],
+        "name": "direction",
+        "description": "Track elapsed time or time remaining",
+        "required": true
+      },
+      {
+        "max_value": 36500,
+        "min_value": 0,
+        "type": 4,
+        "name": "days",
+        "description": "Starting days (0 to 36500)",
+        "required": false
+      },
+      {
+        "max_value": 23,
+        "min_value": 0,
+        "type": 4,
+        "name": "hours",
+        "description": "Starting hours (0 to 23)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "minutes",
+        "description": "Starting minutes (0 to 59)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "seconds",
+        "description": "Starting seconds (0 to 59)",
+        "required": false
+      },
+      {
+        "type": 3,
+        "name": "theme",
+        "description": "Dashboard theme",
+        "required": false,
+        "choices": [
+          {
+            "name": "Classic",
+            "value": "classic"
+          },
+          {
+            "name": "Metallic",
+            "value": "metal"
+          },
+          {
+            "name": "Midnight",
+            "value": "dark"
+          },
+          {
+            "name": "Lock & Key",
+            "value": "lock"
+          },
+          {
+            "name": "Burgundy & Gold",
+            "value": "burgundy"
+          }
+        ]
+      },
+      {
+        "type": 3,
+        "name": "bar",
+        "description": "Change the progress bar independently of the theme",
+        "required": false,
+        "choices": [
+          {
+            "name": "Match theme",
+            "value": "auto"
+          },
+          {
+            "name": "Metallic",
+            "value": "metal"
+          },
+          {
+            "name": "Locks to key (countdowns only)",
+            "value": "locks"
+          },
+          {
+            "name": "Classic",
+            "value": "classic"
+          },
+          {
+            "name": "Minimal",
+            "value": "minimal"
+          }
+        ]
+      },
+      {
+        "type": 3,
+        "name": "keyholder",
+        "description": "Keyholder · @member or display name, or clear to hide",
+        "required": false,
+        "max_length": 40
+      },
+      {
+        "type": 3,
+        "name": "wearer",
+        "description": "Wearer · @member or display name, or clear to hide",
+        "required": false,
+        "max_length": 40
+      }
+    ],
+    "name": "setstreak",
+    "description": "Public · Start a timer. Replacing a count-up saves its result.",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "stopstreak",
+    "description": "End a count-up and save its result",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "pausestreak",
+    "description": "Private · Freeze a timer",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "resumestreak",
+    "description": "Private · Continue a paused timer",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "deletestreak",
+    "description": "Remove a timer, saving any current count-up and keeping its history",
+    "default_member_permissions": "32",
+    "type": 1
+  },
+  {
+    "name": "streakcompare",
+    "description": "Public · Compare this run with previous attempts",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 4,
+        "name": "run",
+        "description": "Run number from /streakhistory",
+        "min_value": 1
+      }
+    ],
+    "type": 1
+  },
+  {
+    "name": "streakcomparep",
+    "description": "Private · Compare this run with previous attempts",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 4,
+        "name": "run",
+        "description": "Run number from /streakhistory",
+        "min_value": 1
+      }
+    ],
+    "type": 1
+  },
+  {
+    "name": "streakhealth",
+    "description": "Check scheduler, dashboard and backups",
+    "options": [],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "name": "exportstreaks",
+    "description": "Download completed runs and notes as a private CSV",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": false,
+        "max_length": 60
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "name": "addtime",
+    "description": "Add time to elapsed or remaining time",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "max_value": 36500,
+        "min_value": 0,
+        "type": 4,
+        "name": "days",
+        "description": "Amount in days (0 to 36500)",
+        "required": false
+      },
+      {
+        "max_value": 23,
+        "min_value": 0,
+        "type": 4,
+        "name": "hours",
+        "description": "Amount in hours (0 to 23)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "minutes",
+        "description": "Amount in minutes (0 to 59)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "seconds",
+        "description": "Amount in seconds (0 to 59)",
+        "required": false
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "name": "subtracttime",
+    "description": "Subtract time from elapsed or remaining time",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "max_value": 36500,
+        "min_value": 0,
+        "type": 4,
+        "name": "days",
+        "description": "Amount in days (0 to 36500)",
+        "required": false
+      },
+      {
+        "max_value": 23,
+        "min_value": 0,
+        "type": 4,
+        "name": "hours",
+        "description": "Amount in hours (0 to 23)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "minutes",
+        "description": "Amount in minutes (0 to 59)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "seconds",
+        "description": "Amount in seconds (0 to 59)",
+        "required": false
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "name": "streaknotes",
+    "description": "Read or edit a completed run’s note",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 4,
+        "name": "run",
+        "description": "Run number from /streakhistory",
+        "min_value": 1
+      },
+      {
+        "type": 3,
+        "name": "note",
+        "description": "Omit to read, or enter clear to remove the note",
+        "max_length": 150
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "name": "streakrestore",
+    "description": "Choose a local backup to restore timers and history",
+    "options": [
+      {
+        "type": 3,
+        "name": "backup",
+        "description": "Choose a snapshot, or omit to list recent ones",
+        "autocomplete": true
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "name": "streaksettings",
+    "description": "View or change monthly alerts, record alerts and dashboard detail",
+    "options": [
+      {
+        "type": 5,
+        "name": "anniversaries",
+        "description": "Announce each monthly anniversary"
+      },
+      {
+        "type": 5,
+        "name": "records",
+        "description": "Announce personal bests"
+      },
+      {
+        "type": 5,
+        "name": "compact",
+        "description": "Use compact dashboard rows"
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "name": "streaklog",
+    "description": "See who changed a timer and when",
+    "options": [
+      {
+        "type": 4,
+        "name": "page",
+        "description": "Page number",
+        "min_value": 1
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "name": "streakemoji",
+    "description": "Private · Choose an emoji for this streak",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "name": "emoji",
+        "description": "One emoji or reset for the default icon",
+        "required": true,
+        "max_length": 64
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "name": "theme",
+        "description": "Dashboard theme",
+        "required": false,
+        "choices": [
+          {
+            "name": "Classic",
+            "value": "classic"
+          },
+          {
+            "name": "Metallic",
+            "value": "metal"
+          },
+          {
+            "name": "Midnight",
+            "value": "dark"
+          },
+          {
+            "name": "Lock & Key",
+            "value": "lock"
+          },
+          {
+            "name": "Burgundy & Gold",
+            "value": "burgundy"
+          }
+        ]
+      },
+      {
+        "type": 3,
+        "name": "bar",
+        "description": "Change the progress bar independently of the theme",
+        "required": false,
+        "choices": [
+          {
+            "name": "Match theme",
+            "value": "auto"
+          },
+          {
+            "name": "Metallic",
+            "value": "metal"
+          },
+          {
+            "name": "Locks to key (countdowns only)",
+            "value": "locks"
+          },
+          {
+            "name": "Classic",
+            "value": "classic"
+          },
+          {
+            "name": "Minimal",
+            "value": "minimal"
+          }
+        ]
+      },
+      {
+        "type": 3,
+        "name": "keyholder",
+        "description": "Keyholder · @member or display name, or clear to hide",
+        "required": false,
+        "max_length": 40
+      },
+      {
+        "type": 3,
+        "name": "wearer",
+        "description": "Wearer · @member or display name, or clear to hide",
+        "required": false,
+        "max_length": 40
+      }
+    ],
+    "name": "streakstyle",
+    "description": "Change theme, bar, keyholder or wearer without restarting",
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "name": "streakcalendar",
+    "description": "Upcoming anniversaries, tiers and special day milestones",
+    "type": 1
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "name": "mode",
+        "description": "Choose a record source",
+        "required": false,
+        "choices": [
+          {
+            "name": "Use recorded history",
+            "value": "auto"
+          },
+          {
+            "name": "Set a previous best",
+            "value": "manual"
+          }
+        ]
+      },
+      {
+        "max_value": 36500,
+        "min_value": 0,
+        "type": 4,
+        "name": "days",
+        "description": "Starting days (0 to 36500)",
+        "required": false
+      },
+      {
+        "max_value": 23,
+        "min_value": 0,
+        "type": 4,
+        "name": "hours",
+        "description": "Starting hours (0 to 23)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "minutes",
+        "description": "Starting minutes (0 to 59)",
+        "required": false
+      },
+      {
+        "max_value": 59,
+        "min_value": 0,
+        "type": 4,
+        "name": "seconds",
+        "description": "Starting seconds (0 to 59)",
+        "required": false
+      }
+    ],
+    "name": "streakbest",
+    "description": "Set a previous best, or use history automatically",
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "name": "action",
+        "description": "Review before applying",
+        "required": false,
+        "choices": [
+          {
+            "name": "Preview",
+            "value": "preview"
+          },
+          {
+            "name": "Apply",
+            "value": "apply"
+          },
+          {
+            "name": "Remove",
+            "value": "remove"
+          }
+        ]
+      }
+    ],
+    "name": "streaklegacy",
+    "description": "Preview, apply or remove private legacy durations",
+    "type": 1,
+    "default_member_permissions": "32"
+  },
+  {
+    "type": 1,
+    "name": "keymessage",
+    "description": "Keyholder · Preview or change the message on this timer",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "name": "message",
+        "description": "Write a message or enter clear to remove it. Omit to view privately.",
+        "max_length": 240
+      }
+    ]
+  },
+  {
+    "type": 1,
+    "name": "milestonemessage",
+    "description": "Keyholder · Schedule a surprise for one upcoming month or special day",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 4,
+        "name": "month",
+        "description": "Anniversary number, e.g. 2 for Silver",
+        "min_value": 1,
+        "max_value": 1200
+      },
+      {
+        "type": 4,
+        "name": "days",
+        "description": "Special day instead of a month",
+        "choices": [
+          {
+            "name": "100 days",
+            "value": 100
+          },
+          {
+            "name": "365 days",
+            "value": 365
+          },
+          {
+            "name": "1000 days",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "type": 3,
+        "name": "message",
+        "description": "Write a message or enter clear to remove it. Omit to view privately.",
+        "max_length": 240
+      }
+    ]
+  },
+  {
+    "type": 1,
+    "name": "streakpreview",
+    "description": "Privately compare themes or preview one in detail",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "name": "theme",
+        "description": "Dashboard theme",
+        "required": false,
+        "choices": [
+          {
+            "name": "Classic",
+            "value": "classic"
+          },
+          {
+            "name": "Metallic",
+            "value": "metal"
+          },
+          {
+            "name": "Midnight",
+            "value": "dark"
+          },
+          {
+            "name": "Lock & Key",
+            "value": "lock"
+          },
+          {
+            "name": "Burgundy & Gold",
+            "value": "burgundy"
+          }
+        ]
+      },
+      {
+        "type": 3,
+        "name": "bar",
+        "description": "Change the progress bar independently of the theme",
+        "required": false,
+        "choices": [
+          {
+            "name": "Match theme",
+            "value": "auto"
+          },
+          {
+            "name": "Metallic",
+            "value": "metal"
+          },
+          {
+            "name": "Locks to key (countdowns only)",
+            "value": "locks"
+          },
+          {
+            "name": "Classic",
+            "value": "classic"
+          },
+          {
+            "name": "Minimal",
+            "value": "minimal"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": 1,
+    "name": "streakyear",
+    "description": "Private year in review with totals, milestones and best completed run",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 4,
+        "name": "year",
+        "description": "Calendar year in Eastern time, defaults to this year",
+        "min_value": 1900,
+        "max_value": 9999
+      }
+    ]
+  }
+]

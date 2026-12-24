@@ -1,5 +1,10 @@
 {
   "dependencies": {
     "discord.js": "^14.28.1"
+  },
+  "private": true,
+  "scripts": {
+    "test": "node test.js",
+    "start": "node bot.js"
   }
 }
