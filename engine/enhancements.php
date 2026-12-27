@@ -2,23 +2,37 @@
 require_once __DIR__.'/keepsakes.php';
 const SPECIAL_DAYS=[100,365,1000];
 function profileFields($t){
-    return array_intersect_key($t??[],array_flip(['emoji','theme','bar','keyholder','wearer','legacyDays','legacyDates','manualBest']));
+    return array_intersect_key($t??[],array_flip(['emoji','theme','seasonal','bar','keyholder','wearer','keyholder_title','wearer_title','envelopes','celebration','lifetimeAward','legacyDays','legacyDates','manualBest']));
 }
 function styleTimer(&$t,$o){
-    foreach(['theme','bar'] as $k)if(isset($o[$k]))$t[$k]=$o[$k];
+    // Keep older Discord clients and saved seasonal profiles working.
+    if(($t['theme']??'')==='seasonal'){
+        $t['seasonal']=seasonalEnabled($t);
+        $t['theme']='metal';
+    }
+    if(($o['theme']??'')==='seasonal'){
+        unset($o['theme']);
+        $o['seasonal']??=true;
+    }
+    foreach(['theme','seasonal','bar'] as $k)if(isset($o[$k]))$t[$k]=$o[$k];
     $oldHolder=holderId($t);
     foreach(['keyholder','wearer'] as $role){
+        $title=$role.'_title';
+        if(isset($o[$title])){
+            $v=norm($o[$title]);
+            if($v===''||strtolower($v)==='reset')unset($t[$title]);else $t[$title]=$v;
+        }
         if(!isset($o[$role]))continue;
         $v=norm($o[$role]);
         if($v===''||strtolower($v)==='clear')unset($t[$role]);
         else $t[$role]=$v;
     }
-    if(holderId($t)!==$oldHolder)unset($t['letters'],$t['previous']['letters']);
+    if(holderId($t)!==$oldHolder)unset($t['letters'],$t['envelopes'],$t['celebration'],$t['previous']['letters'],$t['previous']['envelopes']);
 }
-function barMode($t){
+function barMode($t,$n){
     $mode=$t['bar']??'auto';
     if($mode!=='auto')return $mode;
-    return match($t['theme']??'metal'){
+    return match(displayTheme($t,$n)){
         'classic'=>'classic','dark'=>'minimal','lock'=>$t['down']?'locks':'metal',default=>'metal'
     };
 }
@@ -29,7 +43,7 @@ function countdownPercent($t,$n){
     return $left===0?100:max(0,min(99,(int)floor(100*(1-$left/$total))));
 }
 function barColor($t,$n){
-    return ($t['theme']??'')==='burgundy'?'e8b95c':sprintf('%06x',timerColor($t,$n));
+    return displayTheme($t,$n)==='burgundy'?'e8b95c':sprintf('%06x',timerColor($t,$n));
 }
 function barKeys($t,$n){
     $color=barColor($t,$n);
@@ -37,19 +51,20 @@ function barKeys($t,$n){
 }
 function progressLine($t,$n,$pct){
     $filled=intdiv($pct,10);
+    $key=customIcon('key_'.barColor($t,$n),'🔑');
     $lock=customIcon('lock_'.barColor($t,$n),'🔒');
-    [$on,$off]=match(barMode($t)){
+    [$on,$off]=match(barMode($t,$n)){
         'locks'=>[$lock,'⚫'],'classic'=>['🟩','⬜'],'minimal'=>['━','┄'],default=>['▰','▱']
     };
-    if(barMode($t)==='metal'){
+    if(barMode($t,$n)==='metal'){
         $path=__DIR__.'/bar-icons.json';
         $icons=is_file($path)?json_decode(file_get_contents($path),true):[];
         [$a,$b]=barKeys($t,$n);
         if(isset($icons[$a],$icons[$b]))[$on,$off]=["<:$a:".$icons[$a].'>',"<:$b:".$icons[$b].'>'];
     }
     $bar=str_repeat($on,$filled).str_repeat($off,10-$filled);
-    if(barMode($t)==='locks')$bar.=' 🔑';
-    elseif(barMode($t)==='metal')$bar=$lock.' '.$bar.($t['down']?' 🔑':'');
+    if(barMode($t,$n)==='locks')$bar.=' '.$key;
+    elseif(barMode($t,$n)==='metal')$bar=$lock.' '.$bar.($t['down']?' '.$key:'');
     return $bar.'  **'.$pct.'% '.($t['down']?'complete':progressTarget($t,$n)).'**';
 }
 // Draw one brushed-metal segment at Discord's native emoji size without requiring GD.
@@ -83,7 +98,9 @@ function syncBars($cfg,$timers,$n,$request){
     foreach($timers as $t){
         if(!active($t,$n))continue;
         $color=$t['down']?'7385ff':sprintf('%06x',tierColor(calendarInfo($t,$n)[0]));
-        foreach([$color,'e8b95c'] as $metal){
+        $needed['tk_glint']=true;
+        foreach(array_unique([$color,'e8b95c',barColor($t,$n)]) as $metal){
+            $needed['key_'.$metal]=true;
             $needed['tk_'.$metal]=true;
             $needed['lock_'.$metal]=true;
         }
@@ -100,7 +117,7 @@ function syncBars($cfg,$timers,$n,$request){
     if(!is_array($items))throw new Exception('Unable to list timer icons');
     $known=array_column($items,'id','name');
     foreach($missing as $key=>$_){
-        $id=$known[$key]??($request('POST',$route,['name'=>$key,'image'=>str_starts_with($key,'tk_')?segmentImage($key):emblemImage($key)])['id']??null);
+        $id=$known[$key]??($request('POST',$route,['name'=>$key,'image'=>iconImage($key)])['id']??null);
         if(!$id)throw new Exception('Missing timer icon');
         $cache[$key]=$id;
         atomic($file,$cache);
@@ -142,7 +159,7 @@ function recordCommand(&$t,$cmd,$o,$n,$confirmed,$ask){
             if($dated&&!validLegacyDates($input))return quiet('Check the dates and day counts in legacy-dates.json.');
             $days=$dated?array_column($input,'days'):$input;
             if(!is_array($days)||!array_is_list($days)||!$days||count($days)>5000||
-                array_filter($days,fn($v)=>!is_int($v)||$v<1||$v>36500))return quiet('Place a valid legacy-days.json in the engine folder first.');
+                array_filter($days,fn($v)=>!is_int($v)||$v<1||$v>36500))return quiet('Upload a valid private legacy-days.json first.');
             $summary=label($t).' · '.count($days).' past runs · '.array_sum($days).' days · Best '.max($days).' days';
             if($dated)$summary.="\nDated · ".$input[0]['start'].' through '.$input[count($input)-1]['last'];
             if($action==='preview')return quiet($summary."\nUse action Apply to include these in statistics and records.");
@@ -160,6 +177,7 @@ function recordCommand(&$t,$cmd,$o,$n,$confirmed,$ask){
             $t['manualBest']=$ms;
         }else return quiet('Enter a positive duration or choose automatic history.');
     }
+    if($cmd==='streaklegacy')$t['lifetimeAward']=lifetimeLevel(intdiv(lifetimeMs($t,$n),DAY));
     if(active($t,$n)&&!$t['down'])$t['beat']=recordMs($t)!==null&&amount($t,$n)>=recordMs($t)+1000;
     return quiet('Updated '.label($t).' · Best '.(recordMs($t)===null?'—':duration(recordMs($t))).'. No old announcements replayed.');
 }
@@ -177,7 +195,7 @@ function calendarCard($t,$n){
     return privateCard(implode("\n",$lines),'📅 Milestone calendar');
 }
 
-// Including the optional image opts into a single Discord profile update.
+// Uploading the optional image opts into a single Discord profile update.
 function syncProfile($request,$n){
     $path=__DIR__.'/timekeeper.png';
     $status=__DIR__.'/profile-status.json';

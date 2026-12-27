@@ -384,8 +384,26 @@
           {
             "name": "Burgundy & Gold",
             "value": "burgundy"
+          },
+          {
+            "name": "Valentine’s Day",
+            "value": "valentine"
+          },
+          {
+            "name": "Christmas",
+            "value": "christmas"
+          },
+          {
+            "name": "New Year",
+            "value": "newyear"
           }
         ]
+      },
+      {
+        "name": "seasonal",
+        "type": 5,
+        "description": "Switch to holiday themes on Eastern dates, then return to your saved theme",
+        "required": false
       },
       {
         "type": 3,
@@ -428,6 +446,18 @@
         "description": "Wearer · @member or display name, or clear to hide",
         "required": false,
         "max_length": 40
+      },
+      {
+        "type": 3,
+        "name": "keyholder_title",
+        "description": "Custom title for the keyholder or reset",
+        "max_length": 24
+      },
+      {
+        "type": 3,
+        "name": "wearer_title",
+        "description": "Custom title for the wearer or reset",
+        "max_length": 24
       }
     ],
     "name": "setstreak",
@@ -690,7 +720,7 @@
   },
   {
     "name": "streakrestore",
-    "description": "Choose a local backup to restore timers and history",
+    "description": "Choose a hosted backup to restore timers and history",
     "options": [
       {
         "type": 3,
@@ -797,8 +827,26 @@
           {
             "name": "Burgundy & Gold",
             "value": "burgundy"
+          },
+          {
+            "name": "Valentine’s Day",
+            "value": "valentine"
+          },
+          {
+            "name": "Christmas",
+            "value": "christmas"
+          },
+          {
+            "name": "New Year",
+            "value": "newyear"
           }
         ]
+      },
+      {
+        "name": "seasonal",
+        "type": 5,
+        "description": "Switch to holiday themes on Eastern dates, then return to your saved theme",
+        "required": false
       },
       {
         "type": 3,
@@ -841,6 +889,18 @@
         "description": "Wearer · @member or display name, or clear to hide",
         "required": false,
         "max_length": 40
+      },
+      {
+        "type": 3,
+        "name": "keyholder_title",
+        "description": "Custom title for the keyholder or reset",
+        "max_length": 24
+      },
+      {
+        "type": 3,
+        "name": "wearer_title",
+        "description": "Custom title for the wearer or reset",
+        "max_length": 24
       }
     ],
     "name": "streakstyle",
@@ -1069,6 +1129,18 @@
           {
             "name": "Burgundy & Gold",
             "value": "burgundy"
+          },
+          {
+            "name": "Valentine’s Day",
+            "value": "valentine"
+          },
+          {
+            "name": "Christmas",
+            "value": "christmas"
+          },
+          {
+            "name": "New Year",
+            "value": "newyear"
           }
         ]
       },
@@ -1123,5 +1195,105 @@
         "max_value": 9999
       }
     ]
+  },
+  {
+    "name": "streakcabinet",
+    "description": "Achievement counts and lifetime milestones",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "type": 1
+  },
+  {
+    "name": "streaktop",
+    "description": "Five longest runs with dates",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      }
+    ],
+    "type": 1
+  },
+  {
+    "name": "streakdays",
+    "description": "Annual calendar of recorded days and gaps",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 4,
+        "name": "year",
+        "description": "Calendar year in Eastern time, defaults to this year",
+        "min_value": 1900,
+        "max_value": 9999
+      }
+    ],
+    "type": 1
+  },
+  {
+    "name": "envelope",
+    "description": "Schedule a sealed message for 2 PM Eastern",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "name": "date",
+        "description": "YYYY-MM-DD or omit to list dates",
+        "max_length": 10
+      },
+      {
+        "type": 3,
+        "name": "message",
+        "description": "Write a message or enter clear to remove it. Omit to view privately.",
+        "max_length": 240
+      }
+    ],
+    "type": 1
+  },
+  {
+    "name": "celebration",
+    "description": "Write a message for the end of this run",
+    "options": [
+      {
+        "autocomplete": true,
+        "type": 3,
+        "name": "name",
+        "description": "Streak name",
+        "required": true,
+        "max_length": 60
+      },
+      {
+        "type": 3,
+        "name": "message",
+        "description": "Write a message or enter clear to remove it. Omit to view privately.",
+        "max_length": 240
+      }
+    ],
+    "type": 1
   }
 ]

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="624" viewBox="0 0 1000 624" font-family="Arial, sans-serif"><title>Two sample timers in the live dashboard</title>
+<rect x="0" y="0" width="1000" height="624" rx="18" fill="#151925"/>
+<rect x="32" y="24" width="47" height="47" rx="24" fill="#4A62AE"/><path d="M56 34v14l10 6" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+<text x="95" y="56" fill="#FFFFFF" font-size="26" font-weight="700">Timekeeper</text>
+<rect x="256" y="33" width="63" height="29" rx="6" fill="#5965CA"/>
+<text x="268" y="54" fill="#FFFFFF" font-size="17" font-weight="700">APP</text>
+<text x="339" y="55" fill="#C4CBDF" font-size="18" font-weight="400">Today at 12:00 PM</text>
+<rect x="32" y="91" width="936" height="427" rx="10" fill="#22293B"/>
+<rect x="32" y="91" width="6" height="427" rx="3" fill="#6388FF"/>
+<text x="61" y="140" fill="#FFFFFF" font-size="30" font-weight="700">Live timers</text>
+<text x="62" y="188" fill="#72E2BA" font-size="24" font-weight="700">Reading   ·   Active</text>
+<text x="62" y="230" fill="#FFFFFF" font-size="26" font-weight="700">12d 2h 0m 0s elapsed</text>
+<rect x="62" y="252" width="28" height="20" rx="4" fill="#72E2BA"/>
+<rect x="97" y="252" width="28" height="20" rx="4" fill="#72E2BA"/>
+<rect x="132" y="252" width="28" height="20" rx="4" fill="#72E2BA"/>
+<rect x="167" y="252" width="28" height="20" rx="4" fill="#45516A"/>
+<rect x="202" y="252" width="28" height="20" rx="4" fill="#45516A"/>
+<rect x="237" y="252" width="28" height="20" rx="4" fill="#45516A"/>
+<rect x="272" y="252" width="28" height="20" rx="4" fill="#45516A"/>
+<rect x="307" y="252" width="28" height="20" rx="4" fill="#45516A"/>
+<rect x="342" y="252" width="28" height="20" rx="4" fill="#45516A"/>
+<rect x="377" y="252" width="28" height="20" rx="4" fill="#45516A"/>
+<text x="430" y="270" fill="#72E2BA" font-size="22" font-weight="700">38% toward Bronze</text>
+<text x="62" y="343" fill="#9EB5FF" font-size="24" font-weight="700">Launch   ·   Countdown</text>
+<text x="62" y="385" fill="#FFFFFF" font-size="26" font-weight="700">3d 0h 0m 0s remaining</text>
+<rect x="62" y="407" width="28" height="20" rx="4" fill="#9EB5FF"/>
+<rect x="97" y="407" width="28" height="20" rx="4" fill="#9EB5FF"/>
+<rect x="132" y="407" width="28" height="20" rx="4" fill="#9EB5FF"/>
+<rect x="167" y="407" width="28" height="20" rx="4" fill="#9EB5FF"/>
+<rect x="202" y="407" width="28" height="20" rx="4" fill="#9EB5FF"/>
+<rect x="237" y="407" width="28" height="20" rx="4" fill="#9EB5FF"/>
+<rect x="272" y="407" width="28" height="20" rx="4" fill="#9EB5FF"/>
+<rect x="307" y="407" width="28" height="20" rx="4" fill="#45516A"/>
+<rect x="342" y="407" width="28" height="20" rx="4" fill="#45516A"/>
+<rect x="377" y="407" width="28" height="20" rx="4" fill="#45516A"/>
+<text x="430" y="425" fill="#9EB5FF" font-size="22" font-weight="700">70% complete</text>
+<rect x="62" y="299" width="863" height="2" rx="0" fill="#414961"/>
+<text x="62" y="483" fill="#C4CBDF" font-size="22" font-weight="400">Refreshes every minute    ·    Type /streakhelp to view all available commands.</text>
+<rect x="32" y="542" width="160" height="53" rx="9" fill="#343F57"/>
+<text x="56" y="576" fill="#F0F2FB" font-size="22" font-weight="700">Statistics</text>
+<rect x="202" y="542" width="217" height="53" rx="9" fill="#343F57"/>
+<text x="226" y="576" fill="#F0F2FB" font-size="22" font-weight="700">Achievements</text>
+<rect x="429" y="542" width="163" height="53" rx="9" fill="#343F57"/>
+<text x="453" y="576" fill="#F0F2FB" font-size="22" font-weight="700">Calendar</text>
+<rect x="602" y="542" width="145" height="53" rx="9" fill="#343F57"/>
+<text x="626" y="576" fill="#F0F2FB" font-size="22" font-weight="700">Top five</text>
+<rect x="757" y="542" width="108" height="53" rx="9" fill="#343F57"/>
+<text x="781" y="576" fill="#F0F2FB" font-size="22" font-weight="700">Help</text>
+</svg>

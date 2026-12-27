@@ -1,6 +1,7 @@
 <?php
-const THEMES=['classic'=>'Classic','metal'=>'Metallic','dark'=>'Midnight','lock'=>'Lock & Key','burgundy'=>'Burgundy & Gold'];
-const MESSAGE_COMMANDS=['keymessage','milestonemessage'];
+require_once __DIR__.'/extras.php';
+const THEMES=['valentine'=>'Valentine’s Day','christmas'=>'Christmas','newyear'=>'New Year','classic'=>'Classic','metal'=>'Metallic','dark'=>'Midnight','lock'=>'Lock & Key','burgundy'=>'Burgundy & Gold'];
+const MESSAGE_COMMANDS=['keymessage','milestonemessage','envelope','celebration'];
 
 function holderId($t){
     $ref=$t['keyholder']??'';
@@ -14,13 +15,17 @@ function messageBody($text){
 function noteLines($t,$slot){
     $note=$t['letters'][$slot]??null;
     if(!$note||$note['author']!==holderId($t))return '';
-    return "\n\n💌 **From your keyholder**\n> ".messageBody($note['text']);
+    $title=isset($t['keyholder_title'])?roleTitle($t,'keyholder'):'your keyholder';
+    return "\n\n💌 **From ".$title."**\n> ".messageBody($note['text']);
 }
 function keyMessage(&$t,$cmd,$o,$user,$n,$prefs,$confirmed,$ask){
     if(!active($t,$n))return quiet('Choose an active timer.');
     if(!holderId($t))return quiet('First set the keyholder using a Discord @mention in /streakstyle.');
     if(holderId($t)!==$user)return quiet('Only the assigned keyholder can manage these messages.');
     $slot='board';$where='on the dashboard and /streak after confirmation';
+    if($cmd==='celebration'){
+        $slot='finish';$where=$t['down']?'when the countdown finishes':'when this count-up is stopped with /stopstreak';
+    }
     if($cmd==='milestonemessage'){
         if($t['down'])return quiet('Milestone messages require a count-up.');
         if(isset($o['month'])===isset($o['days']))return quiet('Choose one milestone, either a month number or a special day.');
@@ -46,7 +51,7 @@ function keyMessage(&$t,$cmd,$o,$user,$n,$prefs,$confirmed,$ask){
         return quiet('Message removed.');
     }
     if($text===''||units($text)>240)return quiet('Use 1–240 characters.');
-    if($slot!=='board'){
+    if(isset($at)){
         if(!$prefs['anniversaries'])return quiet('Turn on anniversary notices in /streaksettings first.');
         if(isset($t['pausedAt']))return quiet('Resume the timer before scheduling a message.');
         if($at<=eastern($n))return quiet('Choose a milestone whose 2 PM Eastern announcement is still ahead.');
@@ -60,7 +65,7 @@ function themePreview($t,$o,$n,$alerts){
     $out=['flags'=>64,'allowed_mentions'=>['parse'=>[]],'embeds'=>[]];
     foreach(THEMES as $key=>$title){
         if(isset($o['theme'])&&$o['theme']!==$key)continue;
-        $copy=$t;$copy['theme']=$key;$copy['bar']=$o['bar']??'auto';
+        $copy=$t;$copy['seasonal']=false;$copy['theme']=$key;$copy['bar']=$o['bar']??'auto';
         if(!$copy['down']&&$copy['bar']==='locks')return quiet('The locks bar requires a countdown.');
         if(isset($o['theme']))$body=timerDetail($copy,$n,$alerts);
         else{
@@ -69,6 +74,8 @@ function themePreview($t,$o,$n,$alerts){
         }
         $out['embeds'][]=['title'=>$title.' · Preview','description'=>$body,'color'=>timerColor($copy,$n)];
     }
+    if(!isset($o['theme'])&&units(implode('',array_column($out['embeds'],'description')))>5500)
+        return quiet('Please select one theme to preview this timer.');
     return reply($out);
 }
 function validLegacyDates($rows){
@@ -148,7 +155,9 @@ function yearReview($t,$year,$n){
     return privateCard(implode("\n",$lines),"✨ $year · Year in review");
 }
 function themeIcon($t,$n){
-    return $t['emoji']??match($t['theme']??'metal'){
+    $theme=displayTheme($t,$n);
+    if(isset(HOLIDAYS[$theme]))return explode(' ',HOLIDAYS[$theme][0])[0];
+    return $t['emoji']??match($theme){
         'classic'=>$t['down']?'⏳':'🔥','lock'=>'🔐','dark'=>'🌙',
         'burgundy'=>customIcon('lock_e8b95c','🔐'),default=>'⏱️'
     };

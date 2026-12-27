@@ -2,7 +2,7 @@
 // Exercise backup restore and command registration only in a temporary directory.
 $dir=sys_get_temp_dir().'/streakbot-'.bin2hex(random_bytes(8));
 mkdir($dir,0700);
-foreach(['cron.php','core.php','storage.php','commands.json','features.php','enhancements.php','keepsakes.php'] as $f)copy(__DIR__.'/engine/'.$f,$dir.'/'.$f);
+foreach(['cron.php','core.php','storage.php','commands.json','features.php','enhancements.php','keepsakes.php','extras.php','calendar.php'] as $f)copy(__DIR__.'/engine/'.$f,$dir.'/'.$f);
 require $dir.'/cron.php';
 function expect($ok,$label){if(!$ok)throw new Exception($label);}
 function stamp($date){return strtotime($date.' America/New_York')*1000;}
@@ -125,6 +125,46 @@ try{
     $sample=$s['timers']['sample'];
     expect(str_contains(timerDetail($sample,$n),'Locked since')&&str_contains(timerDetail($sample,$n),'Tester'),'lock theme');
     expect($invoke('streakcalendar',$name)['data']['flags']===64,'private calendar');
+    $checkPng=function($response,$q){
+        $calendar=$response['calendar'];
+        unset($response['calendar']);
+        [$msg,$png,$file]=calendarUpload($response,$calendar);
+        expect($msg['type']===($q===0?4:7)&&($q!==0||$msg['data']['flags']===64),'private PNG callback');
+        expect($file==='calendar-2024-q'.($q+1).'.png'&&$msg['data']['embeds'][0]['image']['url']==='attachment://'.$file,'quarter image link');
+        expect(getimagesizefromstring($png)[0]===630&&strlen($png)<500000&&count($calendar['months'])===3,'valid calendar PNG');
+    };
+    $firstPage=$invoke('streakdays',$name+['year'=>2024],false);
+    $checkPng($firstPage,0);
+    $grid=$invoke('streakdays',$name+['year'=>2024],false)['data'];
+    $days=$grid['embeds'][0]['description'];
+    $buttons=$grid['components'][0]['components'];
+    expect(count($buttons)===4&&$buttons[0]['disabled'],'calendar navigation');
+    foreach([1,2,3] as $q){
+        $interaction=['type'=>3,'guild_id'=>$cfg['server'],'channel_id'=>$cfg['channel'],'member'=>['user'=>['id'=>'123456789012345678']],
+            'message'=>['flags'=>64],'data'=>['custom_id'=>$buttons[$q]['custom_id']]];
+        $page=respond($s,$interaction,$cfg,$n);
+        $checkPng($page,$q);
+        $body=$page['data']['embeds'][0]['description'];
+        expect($page['type']===7&&units($body)<1600&&$page['data']['components'][0]['components'][$q]['disabled'],'private calendar page');
+        $days.=$body;
+    }
+    expect(str_contains($days,'**August**')&&str_contains($days,'**December**'),'calendar through December');
+    expect($grid['flags']===64&&preg_match_all('/[🟩⬛⬜🟨🟦][0-9]{2}/u',$days)===366,'numbered private leap year');
+    expect(str_contains($days,"  Sa\n    ⬜01⬜02⬜03⬜04⬜05⬜06\n⬜07")&&str_contains($days,"⬜29\n```\n\n**March**"),'weekday alignment and leap day');
+    $runs=[];
+    foreach(['2026-01-01','2026-01-03'] as $date)$runs[]=['start'=>stamp($date),'end'=>stamp($date)+DAY,'ms'=>DAY,'status'=>'Imported'];
+    $days=dayGrid($sample,$runs,2026,stamp('2026-01-04'))['data']['embeds'][0]['description'];
+    foreach([1,2,3] as $q)$days.=dayGrid($sample,$runs,2026,stamp('2026-01-04'),$q)['data']['embeds'][0]['description'];
+    expect(str_contains($days,"🟨01⬛02🟨03\n🟦04")&&preg_match_all('/[🟩⬛⬜🟨🟦][0-9]{2}/u',$days)===365,'numbered statuses and week wrap');
+    $now=stamp('2026-01-09 15:00');
+    $live=fixture('2026-01-07 09:00');
+    $live['history']=[['end'=>stamp('2026-01-05 00:00'),'ms'=>3*DAY]];
+    $renderDays=fn($timer,$at)=>dayGrid($timer,runsForDisplay($timer,$at),2026,$at)['data']['embeds'][0]['description'];
+    $grid=$renderDays($live,$now);
+    expect(str_contains($grid,"⬜01🟨02🟩03\n🟩04🟨05⬛06🟨07🟩08🟦09⬜10")&&str_contains($grid,'Today · Jan 9 · Locked'),'midnight end, gap, and active day');
+    expect(str_contains($renderDays($live,stamp('2026-01-07 10:00')),'Today · Jan 7 · Transition day'),'today preserves transition label');
+    $live['pausedAt']=stamp('2026-01-08 10:00');
+    expect(str_contains($renderDays($live,$now),'🟨07🟩08🟦09'),'pause is not a completed run');
     $invoke('stopstreak',$name);
     $invoke('undostop',$name);
     expect(recordMs($s['timers']['sample'])===50*DAY,'undo with legacy');
@@ -146,6 +186,75 @@ try{
     };
     syncBars($cfg,[$down],$n,$icons);syncBars($cfg,[$down],$n,$icons);
     expect($created>=3&&substr_count(timerDetail($down,$n+1800001),'<:tk_')===10,'metallic bar with cached icons');
+    // Exercise the actual interaction adapter. Dashboard buttons must never edit the public message.
+    $liveNow=nowms();$holder='123456789012345678';
+    $cd=['name'=>'Sample','down'=>true,'target'=>$liveNow+7200000,'totalMs'=>7200000,'keyholder'=>$holder];
+    $click=function($custom,$type=3,$extras=[],$user='123456789012345678')use($cfg){
+        return interaction(['id'=>bin2hex(random_bytes(8)),'application_id'=>'app','type'=>$type,'guild_id'=>'server','channel_id'=>'room',
+          'member'=>['user'=>['id'=>$user],'permissions'=>'32'],'data'=>['custom_id'=>$custom]+$extras],$cfg);
+    };
+    $boardTest=['timers'=>['sample'=>$cd],'board'=>['enabled'=>true]];
+    atomic($dir.'/state.json',$boardTest);
+    expect(count(boardPayload([$t],$n)['components'])===1&&count(boardPayload([$cd],$liveNow)['components'])===2,'time buttons only for countdowns');
+    foreach(['stats','cabinet','top','days','help'] as $action){
+        $r=$click('board:'.$action);
+        expect($r['type']===4&&$r['data']['flags']===64,'dashboard button private '.$action);
+    }
+    $deny=$click('board:more',3,[],'other');
+    expect($deny['type']===4&&$deny['data']['flags']===64,'unassigned manager cannot use time buttons');
+    $form=function($action,$minutes)use($click){
+        $modal=$click('board:'.$action);
+        expect($modal['type']===9,'keyholder modal');
+        return $click($modal['data']['custom_id'],5,['components'=>[['component'=>['custom_id'=>'minutes','value'=>$minutes]]]]);
+    };
+    foreach(['less'=>-1,'more'=>1] as $op=>$sign){
+        $before=decodeFile($dir.'/state.json')['timers']['sample']['target'];
+        $confirm=$form($op,'10');
+        expect($confirm['data']['flags']===64&&str_contains($confirm['data']['content'],'New finish'),'private time preview');
+        $button=$confirm['data']['components'][0]['components'][0]['custom_id'];
+        $click($button,3,[],'other');
+        expect(decodeFile($dir.'/state.json')['timers']['sample']['target']===$before,'only original user can confirm');
+        expect($click($button)['type']===7,'private confirmation updates');
+        $click($button);
+        expect(decodeFile($dir.'/state.json')['timers']['sample']['target']===$before+$sign*600000,'one time change');
+    }
+    expect(!isset($form('less','-1')['data']['components']),'reject invalid amount');
+    $pending=$form('more','20');
+    $button=$pending['data']['components'][0]['components'][0]['custom_id'];
+    transaction(function(&$state){$state['timers']['sample']['keyholder']='999999999999999999';});
+    $click($button);
+    expect(decodeFile($dir.'/state.json')['timers']['sample']['target']===$cd['target'],'keyholder rechecked');
+    $boardTest['timers']['two']=['name'=>'Two']+$cd;
+    atomic($dir.'/state.json',$boardTest);
+    $picker=$click('board:less')['data']['components'][0]['components'][0];
+    expect(count($picker['options'])===2&&$click($picker['custom_id'],3,['values'=>[$picker['options'][1]['value']]])['type']===9,'select among multiple timers');
+    expect(str_contains(timerDetail($t,stamp('2026-12-30 00:01')),'months today'),'anniversary starts at midnight');
+    expect(!str_contains(timerDetail($t,stamp('2026-12-31 00:01')),'months today'),'anniversary ends at midnight');
+    foreach(['2026-12-25'=>'christmas','2027-01-01'=>'newyear','2027-02-14'=>'valentine','2027-03-01'=>'metal'] as $d=>$key)
+        expect(displayTheme(['theme'=>'seasonal'],stamp($d))===$key,'seasonal theme '.$d);
+    $sample=fixture('2026-10-01')+['theme'=>'lock'];
+    styleTimer($sample,['seasonal'=>true]);
+    foreach(['2026-12-23 23:59'=>'lock','2026-12-24 00:00'=>'christmas','2026-12-25 23:59'=>'christmas',
+        '2026-12-26 00:00'=>'lock','2026-12-31'=>'newyear','2027-01-01'=>'newyear','2027-01-02'=>'lock',
+        '2027-02-14'=>'valentine','2027-02-15'=>'lock'] as $date=>$theme)
+        expect(displayTheme($sample,stamp($date))===$theme,'holiday boundary '.$date);
+    styleTimer($sample,['theme'=>'burgundy']);
+    expect(barColor($sample,stamp('2026-12-25'))==='238457'&&barColor($sample,stamp('2026-12-26'))==='e8b95c','restore changed theme');
+    $run=fixture('2026-10-01')+['theme'=>'lock'];
+    $initial=['board'=>[],'timers'=>['sample'=>$run]];
+    atomic($dir.'/state.json',$initial);
+    $request=['key'=>'sample','target'=>$run['target']];
+    atomic($dir.'/seasonal-once.json',['target'=>1]+$request);
+    enableSeasonalOnce($n);
+    expect(decodeFile($dir.'/state.json')===$initial&&is_file($dir.'/seasonal-skipped.json'),'skip different session');
+    atomic($dir.'/seasonal-once.json',$request);
+    enableSeasonalOnce($n);
+    expect(decodeFile($dir.'/state.json')['timers']['sample']===($run+['seasonal'=>true])&&is_file($dir.'/seasonal-enabled.json'),'activate specific session');
+    transaction(function(&$s){$s['timers']['sample']['seasonal']=false;});
+    atomic($dir.'/seasonal-once.json',$request);
+    enableSeasonalOnce($n);
+    expect(!decodeFile($dir.'/state.json')['timers']['sample']['seasonal'],'respect opt out');
+    expect(str_contains(sparkle(),'<a:tk_glint:'),'animated achievement');
     foreach(SPECIAL_DAYS as $d){
         $alert=(int)eastern($t['target']+$d*DAY)->setTime(14,0)->format('Uv');
         [$updated,$msg]=notice(score($t,$alert-60000),$alert);
@@ -172,6 +281,32 @@ try{
         }
         return $reply;
     };
+    $holderSnapshot=$s;
+    $invoke('streakstyle',$name+['keyholder_title'=>'Guardian','wearer_title'=>'Partner','wearer'=>'Member']);
+    $body=timerDetail($s['timers']['sample'],$n);
+    expect(str_contains($body,'Guardian ·')&&str_contains($body,'Partner ·'),'custom titles');
+    $forHolder('envelope',['date'=>'2026-12-29','message'=>'A secret']);
+    $forHolder('celebration',['message'=>'Well done']);
+    $copy=$s['timers']['sample'];
+    expect(!str_contains(timerDetail($copy,$n),'A secret'),'envelope sealed');
+    $stopped=$s;
+    $invoke('stopstreak',$name);
+    expect(str_contains(json_encode($s['timers']['sample']['celebration']),'Well done'),'end message queued');
+    $s=$stopped;
+    $requests=[];
+    $send=function($method,$path,$body)use(&$requests){$requests[]=$body;};
+    atomic($dir.'/state.json',$s);
+    foreach(['13:59','14:00','14:01'] as $time){
+        scheduledExtras(decodeFile($dir.'/state.json'),$send,stamp('2026-12-29 '.$time));
+        expect(count($requests)===($time==='13:59'?0:1),'one envelope at 2 PM');
+    }
+    expect(str_contains(json_encode($requests),'A secret'),'envelope text');
+    $life=['timers'=>['sample'=>['name'=>'Sample','target'=>$due-2*DAY,'legacyDays'=>[498],'lifetimeAward'=>365,'down'=>false]],'board'=>['enabled'=>false]];
+    atomic($dir.'/state.json',$life);
+    scheduledExtras($life,$send,$due);
+    scheduledExtras(decodeFile($dir.'/state.json'),$send,$due+60000);
+    expect(count($requests)===2&&str_contains(json_encode($requests[1]),'500 days'),'one cumulative award');
+    $s=$holderSnapshot;
     $forHolder('keymessage',['message'=>'Welcome']);
     $forHolder('milestonemessage',['month'=>2,'message'=>'Silver surprise']);
     $forHolder('milestonemessage',['days'=>100,'message'=>'Hundred surprise']);
@@ -181,9 +316,13 @@ try{
     $edited=$s['timers']['sample'];
     $body=timerDetail($edited,$n);
     expect(str_contains($body,'Welcome')&&!str_contains($body,'surprise'),'only dashboard message visible');
+    $response=$invoke('streakstyle',$name+['seasonal'=>true])['data'];
+    expect($response['flags']===64&&str_contains($response['content'],'Seasonal · On')&&$s['timers']['sample']===($edited+['seasonal'=>true]),'private toggle only');
+    $invoke('streakstyle',$name+['seasonal'=>false]);
+    expect(!seasonalEnabled($s['timers']['sample']),'disable switch');
     $beforePreview=$s['timers'];
     $preview=$invoke('streakpreview',$name)['data'];
-    expect($beforePreview===$s['timers']&&$preview['flags']===64&&count($preview['embeds'])===5,'private theme gallery');
+    expect($beforePreview===$s['timers']&&$preview['flags']===64&&count($preview['embeds'])===8,'private theme gallery');
     expect(!str_contains(json_encode($preview),'surprise'),'no spoilers');
     $full=$invoke('streakpreview',$name+['theme'=>'burgundy'])['data'];
     expect($full['embeds'][0]['color']===0xA32850&&str_contains($full['embeds'][0]['description'],'% toward Silver'),'burgundy full preview');
@@ -246,7 +385,7 @@ try{
     $s=$beforeChanges;
     $invoke('streaksettings',['compact'=>true,'anniversaries'=>false]);
     $s['board']['id']='different';
-    $invoke('streakrestore',['backup'=>array_key_first(backupsList())]);
+    $invoke('streakrestore',['backup'=>'daily-'.gmdate('Y-m-d').'.json']);
     expect($s['timers']===$saved['timers']&&$s['board']['id']==='different'&&preferences($s)['compact'],'restore');
     expect(units(helpGuide(configCommands())['data']['embeds'][0]['description'])<4096,'help limit');
     expect(units(boardPayload(array_fill(0,20,$t),$n)['embeds'][0]['description'])<4096,'dashboard limit');

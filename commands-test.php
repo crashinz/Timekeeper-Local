@@ -16,7 +16,7 @@ function runCmd($cmd,$o=[],$confirm=true){
     }
     return $r['data']['content']??$r['data']['embeds'][0]['description'];
 }
-check(count(configCommands())===40,'command count');
+check(count(configCommands())===45,'command count');
 foreach(configCommands() as $c)check(str_contains(runCmd('streakhelp'),'/'.$c['name']),'help');
 check(str_contains(runCmd('streak'),'3s'),'import');
 runCmd('pausestreak');$n+=9000;runCmd('resumestreak');$n+=2000;

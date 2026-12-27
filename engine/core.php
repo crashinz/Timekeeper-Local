@@ -78,9 +78,15 @@ function executeCommand(&$state,$i,$cfg,$n){
     $data=$i['data']; $confirmed=false;
     $timers=&$state['timers'];
     foreach($state['pending']??[] as $id=>$p)if($p['until']<$n)unset($state['pending'][$id]);
+    if(in_array($type,[3,5],true)&&str_starts_with($data['custom_id']??'','board:'))return boardAction($state,$i,$cfg,$n);
+    if($type===5)return quiet('Unknown form.');
     if($type===3){
         [$action,$id]=array_pad(explode(':',$data['custom_id'],2),2,'');
         $p=$state['pending'][$id]??null;
+        if(isset($p['boardDelta'])&&$p['user']===$user){
+            unset($state['pending'][$id]);
+            return applyBoardDelta($state,$p,$user,$n,$action);
+        }
         if(!$p||$p['user']!==$user||(!$manager&&!in_array($p['data']['name'],MESSAGE_COMMANDS,true)))return quiet('Expired or unavailable. Run the command again.');
         unset($state['pending'][$id]);
         if($action!=='yes')return quiet('Canceled. Nothing changed.');
@@ -115,7 +121,7 @@ function executeCommand(&$state,$i,$cfg,$n){
         foreach($timers as $k=>$v){
             if(!str_contains((string)$k,$key))continue;
             $ok=match($cmd){
-                'setstreak','streakbest','streaklegacy','streakyear','streakstats','streakrecord','renamestreak'=>true,
+                'setstreak','streakbest','streaklegacy','streakcabinet','streaktop','streakdays','streakyear','streakstats','streakrecord','renamestreak'=>true,
                 'streakhistory','deletehistory','streaknotes','streakcompare','exportstreaks'=>!empty($v['history']),
                 'undostop'=>isset($v['ended']),
                 'pausestreak'=>active($v,$n)&&!isset($v['pausedAt']),
@@ -168,6 +174,8 @@ function executeCommand(&$state,$i,$cfg,$n){
     if($cmd==='streakrestore')return restoreTimerData($state,$o['backup']??null,$confirmed,$ask,$n);
     if($name==='')return quiet('Enter a timer name.');
     if(!$t&&$cmd!=='setstreak')return quiet('Unknown timer. Try /streaks.');
+    if(in_array($cmd,EXTRA_REPORTS,true))return historyReport($t,$cmd,$o['year']??(int)eastern($n)->format('Y'),$n);
+    if($cmd==='envelope')return envelopeCommand($timers[$key],$o,$user,$n,$confirmed,$ask);
     if(in_array($cmd,MESSAGE_COMMANDS,true))return keyMessage($timers[$key],$cmd,$o,$user,$n,preferences($state),$confirmed,$ask);
     if($cmd==='streakyear')return yearReview($t,$o['year']??(int)eastern($n)->format('Y'),$n);
     if($cmd==='streakpreview')return themePreview($t,$o,$n,preferences($state)['anniversaries']);
@@ -177,8 +185,9 @@ function executeCommand(&$state,$i,$cfg,$n){
     if($cmd==='streakstyle'){
         styleTimer($timers[$key],$o);
         $v=$timers[$key];
-        return quiet('Theme · '.($v['theme']??'metal').' · Bar · '.barMode($v)."\n🔑 Keyholder · ".memberLabel($v['keyholder']??'hidden')
-            ."\n🔒 Wearer · ".memberLabel($v['wearer']??'hidden'));
+        return quiet('Theme · '.THEMES[baseTheme($v)].' · Seasonal · '.(seasonalEnabled($v)?'On':'Off')
+            ."\nShowing now · ".THEMES[displayTheme($v,$n)].' · Bar · '.barMode($v,$n)."\n🔑 ".roleTitle($v,'keyholder')." · ".memberLabel($v['keyholder']??'hidden')
+            ."\n🔒 ".roleTitle($v,'wearer')." · ".memberLabel($v['wearer']??'hidden'));
     }
     if($cmd==='streakcompare')return compareRuns($t,$o['run']??null,$n);
     if($cmd==='streaknotes'){
@@ -276,6 +285,7 @@ function executeCommand(&$state,$i,$cfg,$n){
     if($cmd==='deletestreak'){
         if(!$confirmed)return $ask('Remove '.label($t).' and retain saved history?');
         $h=archiveRuns($t,$n);
+        unset($t['envelopes'],$t['celebration']);
         if($h||isset($t['legacyDays'])||isset($t['manualBest']))$timers[$key]=profileFields($t)+['name'=>$name,'history'=>$h,'removed'=>true];else unset($timers[$key]);
         return quiet('Timer removed. Saved history retained.');
     }
@@ -284,6 +294,7 @@ function executeCommand(&$state,$i,$cfg,$n){
         if(!$confirmed)return $ask('Undo the last stop of '.label($t).'?');
         $row=array_shift($h);
         $prev=$t['previous']??['target'=>$t['ended']-$row['ms']];
+        unset($t['celebration']);
         $prev=array_diff_key($prev,profileFields($prev));
         $timers[$key]=profileFields($t)+['name'=>$t['name'],'history'=>$h,'down'=>false]+$prev;
         return card(statusLine($timers[$key],$n));
@@ -292,8 +303,10 @@ function executeCommand(&$state,$i,$cfg,$n){
     if($cmd==='stopstreak'){
         if($t['down'])return quiet('Use /deletestreak to cancel a countdown.');
         if(!$confirmed)return $ask('Stop and save '.statusLine($t,$n).'?');
+        $endMessage=noteLines($t,'finish');
         $h=archiveRuns($t,$n); unset($t['history']);
         $t=profileFields($t)+['name'=>$t['name'],'ended'=>$n,'down'=>false,'previous'=>$t,'history'=>$h];
+        if($endMessage!=='')$t['celebration']=view(statusLine($t,$n).$endMessage,'🎉 Run complete',0xE8B95C);
     }elseif($cmd==='pausestreak'&&!isset($t['pausedAt'])){
         $t['pausedAt']=$n;
     }elseif($cmd==='resumestreak'&&isset($t['pausedAt'])){

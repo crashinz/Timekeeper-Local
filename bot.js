@@ -66,7 +66,7 @@ client.once(Events.ClientReady,async()=>{
     client.on(Events.Raw,packet=>{
       if(packet.t!=='INTERACTION_CREATE')return
       const i=packet.d
-      if(i.type===3 ? !/^(yes|no):/.test(i.data.custom_id) :
+      if([3,5].includes(i.type) ? !/^(yes|no|board):/.test(i.data.custom_id) :
         ![2,4].includes(i.type)||!known.has(i.data.name))return
       answer(i,run,client.rest,schedule).catch(e=>log('Interaction failed. Code '+(e.code??e.name)))
     })

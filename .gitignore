@@ -25,3 +25,9 @@
 !/engine/desktop.php
 !Timekeeper.ps1
 !test-setup.ps1
+!/engine/calendar.php
+!/engine/extras.php
+!/docs/
+!/docs/setup.svg
+!/docs/dashboard.svg
+!/docs/calendar.png

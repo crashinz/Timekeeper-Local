@@ -46,7 +46,9 @@ function badge($m){
 }
 function tierColor($m){return STREAK_TIERS[tierAt($m)][1];}
 function timerColor($t,$n){
-    if(($t['theme']??'')==='burgundy')return 0xA32850;
+    $theme=displayTheme($t,$n);
+    if(isset(HOLIDAYS[$theme]))return HOLIDAYS[$theme][1];
+    if($theme==='burgundy')return 0xA32850;
     return $t['down']?0x7385ff:tierColor(calendarInfo($t,$n)[0]);
 }
 function upgradeLines($t,$m,$actual,$early){
@@ -65,12 +67,14 @@ function upgradeLines($t,$m,$actual,$early){
 function monthsText($m){return $m.' month'.($m===1?'':'s');}
 function timerDetail($t,$n,$alerts=true){
     $paused=isset($t['pausedAt']); $down=$t['down'];
-    $theme=$t['theme']??'metal';
+    $theme=displayTheme($t,$n);
     $icon=themeIcon($t,$n);
     $heading='### '.$icon.'  '.label($t).'  ·  '.($paused?'Paused':($down?'Countdown':'Active'));
     $lines=[$heading,'**'.duration(amount($t,$n),$down).'** '.($down?'remaining':'elapsed')];
-    if(isset($t['keyholder']))$lines[]='🔑 Keyholder · '.memberLabel($t['keyholder']);
-    if(isset($t['wearer']))$lines[]='🔒 Wearer · '.memberLabel($t['wearer']);
+    if(isset(HOLIDAYS[$theme]))$lines[]='**'.HOLIDAYS[$theme][0].'**';
+    if($banner=anniversaryBanner($t,$n))$lines[]=$banner;
+    if(isset($t['keyholder']))$lines[]=customIcon('key_'.barColor($t,$n),'🔑').' '.roleTitle($t,'keyholder').' · '.memberLabel($t['keyholder']);
+    if(isset($t['wearer']))$lines[]='🔒 '.roleTitle($t,'wearer').' · '.memberLabel($t['wearer']);
     if($down){
         $lines[]=progressLine($t,$n,countdownPercent($t,$n));
         if(!$paused)$lines[]='Finishes '.when($t['target']);
@@ -108,8 +112,9 @@ function helpGuide($commands){
         $groups[$group][]=$icon.' /'.$name.' — '.$desc;
     }
     $s="👥 Public reply · 🔒 Private reply · 🔑 Keyholder only (private)\nChanges to the dashboard and scheduled announcements remain visible in the channel.\n\n**Everyone**\n".implode("\n",$groups[0])."\n\n**Manage Server**\n".implode("\n",$groups[1])."\n\n**Assigned keyholder**\n".implode("\n",$groups[2]);
-    $s.="\n\n**Calendar milestones**\nAnniversaries follow the original start date and time in Eastern time. Notifications go out at 2 PM Eastern on that date. Short months use their last day. Bronze at 1 month, Silver at 2, Gold at 3, Platinum at 4–5 months and Diamond I, II and III at 6, 9 and 12 months. Special awards at 100, 365 and 1,000 elapsed days.\n\n**Personalize**\n/setstreak or /streakstyle · Classic, Metallic, Midnight, Lock & Key or Burgundy & Gold. Locks to key is for countdowns. Count-ups fill each month. Set keyholder and wearer separately with @mentions or names. Both appear on the dashboard without pings. Enter clear to hide either one.\n\n**Records**\n/streakbest adds a previous best without adding a run. Auto uses completed runs. /streaklegacy previews imported runs. Record alerts follow /streaksettings.";
-    $s.="\n\n**Keyholder messages**\nUse a Discord @mention for the keyholder. Only that person can write or review messages. Omit message to read one, or enter clear to remove it. Choose a month number or 100, 365 or 1,000 days for a 2 PM ET announcement. Messages apply to the current run.";
+    $s.="\n\n**Dashboard**\nButtons reply privately. Only the assigned keyholder can change a countdown with Reward or Punishment. Use /streakstyle to set @members, titles and themes. Turn on seasonal for holiday colors that revert to your theme after each holiday (Eastern time).";
+    $s.="\n\n**Messages**\nUse a Discord @mention for the keyholder. Omit message to read, or enter clear to remove. Envelopes and anniversaries post at 2 PM Eastern. Use YYYY-MM-DD for envelopes.";
+    $s.="\n\n**Achievements**\nBronze, Silver, Gold and Platinum at months 1–4. Diamond I–III at 6, 9 and 12. Day awards at 100, 365 and 1,000. Lifetime awards at 100, 365 and every 500 days.";
     return privateCard($s,'📖 Timekeeper · '.count($commands).' commands');
 }
 function backupsList(){
@@ -129,7 +134,7 @@ function healthReport($s,$n){
     $lastBackup=$files?max($files)*1000:0;
     $board=!empty($b['missing'])?'Missing · use /dashboard':($b['enabled']?'Enabled':'Off');
     $report=$status."\nLast successful minute job · ".($last?when($last):'—')."\nDashboard · ".$board;
-    $report.="\nLocal snapshots · ".count($files)."\nLatest backup · ".($lastBackup?when($lastBackup):'None');
+    $report.="\nHosted snapshots · ".count($files)."\nLatest backup · ".($lastBackup?when($lastBackup):'None');
     if($n-$lastBackup>DAY+3600000)$report.="\n⚠️ Check daily backups.";
     if(is_file(__DIR__.'/profile-status.json'))$report.="\nDiscord profile · ".decodeFile(__DIR__.'/profile-status.json')['result'];
     return privateCard($report,'🩺 Streak health');

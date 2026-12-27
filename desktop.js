@@ -59,7 +59,7 @@ function createEngine(cfg,rest,folder=path.join(__dirname,'engine')) {
 async function answer(i,run,rest,onChange){
   const { Routes } = require('discord.js')
   const {id,application_id,guild_id,channel_id,type,member,data}=i
-  const payload={id,application_id,guild_id,channel_id,type,data,
+  const payload={id,application_id,guild_id,channel_id,type,data,message:{flags:i.message?.flags??0},
     member:{user:{id:member?.user?.id},permissions:member?.permissions??'0'}}
   let response
   try {
@@ -71,9 +71,12 @@ async function answer(i,run,rest,onChange){
     await rest.post(Routes.interactionCallback(id,i.token),{body,auth:false})
     throw error
   }
-  const {csv,...body}=response
+  const {csv,png,...body}=response
   const options={body,auth:false}
-  if(csv!==undefined){
+  if(png){
+    body.data.attachments=[{id:0,filename:png.name}]
+    options.files=[{data:Buffer.from(png.data,'base64'),name:png.name,contentType:'image/png'}]
+  } else if(csv!==undefined){
     body.data.attachments=[{id:0,filename:'streaks.csv'}]
     options.files=[{data:Buffer.from(csv),name:'streaks.csv',contentType:'text/csv'}]
   }
