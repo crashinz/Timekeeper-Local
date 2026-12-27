@@ -3,11 +3,10 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { spawn, spawnSync } = require('node:child_process')
 const { createInterface } = require('node:readline')
-const { Routes } = require('discord.js')
 
 function phpRuntime() {
   const portable = path.join(__dirname,'runtime','php.exe')
-  const exe = fs.existsSync(portable) ? portable : 'php'
+  const exe = process.env.TIMEKEEPER_PHP || (fs.existsSync(portable) ? portable : 'php')
   const env = {...process.env}
   delete env.DISCORD_TOKEN
   const probe = spawnSync(exe,['-r','echo json_encode([PHP_VERSION_ID,PHP_INT_SIZE,PHP_BINARY,extension_loaded("mbstring"),extension_loaded("zlib")]);'],{env,windowsHide:true,encoding:'utf8'})
@@ -58,6 +57,7 @@ function createEngine(cfg,rest,folder=path.join(__dirname,'engine')) {
 }
 
 async function answer(i,run,rest,onChange){
+  const { Routes } = require('discord.js')
   const {id,application_id,guild_id,channel_id,type,member,data}=i
   const payload={id,application_id,guild_id,channel_id,type,data,
     member:{user:{id:member?.user?.id},permissions:member?.permissions??'0'}}

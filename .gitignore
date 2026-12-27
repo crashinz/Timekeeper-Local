@@ -23,3 +23,5 @@
 !/engine/storage.php
 !/engine/legacy.php
 !/engine/desktop.php
+!Timekeeper.ps1
+!test-setup.ps1
