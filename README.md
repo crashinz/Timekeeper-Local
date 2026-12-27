@@ -32,11 +32,11 @@ Run a private Discord timer bot for one server and one text channel from your ow
 **Profile option:** Keeping `engine\timekeeper.png` requests a one-time change to the bot username, avatar, application icon and description. To keep your own branding, move that file outside the engine folder before starting. The first update may take two minutes.
 
 1. Double-click **Start.cmd** and approve any missing prerequisites. Enter the server and channel IDs. Paste your own token once and press Enter. The hidden input may show only one asterisk. Windows saves the token for your Windows account in `settings.xml`.
-2. Start.cmd connects to Discord and registers the 40 server commands. Leave the window open. Look for the Ready line. Registration retries after interruptions.
+2. Choose **Y** to start minimized when you sign in to Windows, or press Enter to leave automatic startup off. Start.cmd connects to Discord and registers the 40 server commands. Leave the window open. Look for the Ready line. Registration retries after interruptions.
 3. Try `/streakhelp` in the configured channel for the private guide. A member with Manage Server can start a timer with `/setstreak name:Example direction:Count up`. This posts publicly.
 4. Try `/streakp name:Example` and `/streakpreview name:Example` privately. Run `/dashboard` to enable the shared display. Fresh installs start with the dashboard off. Allow a minute for updates and a little longer for custom graphics.
 
-To start at sign-in, put a shortcut to Start.cmd in the folder opened by Win+R → `shell:startup`. Stop the bot with Ctrl+C in its window. A second instance for the same server will exit.
+To change automatic startup, run **Setup.cmd**, press Enter to keep your Discord settings, then choose Y or N. This applies only to your Windows account. Setup manages its own shortcut in Win+R → `shell:startup`. If you already created a shortcut manually, manage that shortcut there. Keep the project folder in place. Stop the bot with Ctrl+C in its window. A second instance for the same server will exit.
 
 ## Features and visibility
 

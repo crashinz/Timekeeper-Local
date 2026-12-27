@@ -56,6 +56,53 @@ function Install-TimekeeperPackages($Packages) {
     $env:Path = @($env:Path,[Environment]::GetEnvironmentVariable('Path','Machine'),[Environment]::GetEnvironmentVariable('Path','User')) -join ';'
 }
 
+function Set-TimekeeperStartup([string]$Folder) {
+    if (!$Folder -or !(Test-Path -LiteralPath $Folder -PathType Container)) {
+        throw 'Windows Startup folder unavailable.'
+    }
+    $target = Join-Path $PSScriptRoot 'Start.cmd'
+    $shell = New-Object -ComObject WScript.Shell
+    $tag = 'Timekeeper - start at Windows sign-in'
+    $managed = $null
+    $manual = $false
+    foreach ($file in Get-ChildItem -LiteralPath $Folder -Filter '*.lnk' -File) {
+        try { $link = $shell.CreateShortcut($file.FullName) } catch { continue }
+        if ($link.TargetPath -ne $target) { continue }
+        if ($link.Description -eq $tag -and !$link.Arguments) {
+            $managed = $file.FullName
+        } else {
+            $manual = $true
+        }
+    }
+    if ($manual) {
+        Write-Host 'A separate startup shortcut already points to this Start.cmd. Manage it in shell:startup.'
+        if (!$managed) { return }
+    }
+    $default = if ($managed) { 'Y/n' } else { 'y/N' }
+    do {
+        $choice = (Read-Host "Start Timekeeper automatically when you sign in to Windows? [$default]").Trim()
+    } until ($choice -in @('', 'y', 'yes', 'n', 'no'))
+    $enable = if ($choice) { $choice -in @('y','yes') } else { [bool]$managed }
+    if ($enable -and !$managed) {
+        $path = Join-Path $Folder 'Timekeeper.lnk'
+        $number = 2
+        while (Test-Path -LiteralPath $path) {
+            $path = Join-Path $Folder "Timekeeper ($number).lnk"
+            $number++
+        }
+        $link = $shell.CreateShortcut($path)
+        $link.TargetPath = $target
+        $link.WorkingDirectory = $PSScriptRoot
+        $link.Description = $tag
+        $link.WindowStyle = 7
+        $link.Save()
+    } elseif (!$enable -and $managed) {
+        Remove-Item -LiteralPath $managed
+    }
+    if ($enable) { Write-Host 'Timekeeper will start minimized at sign-in for this Windows account.' }
+    else { Write-Host 'Automatic startup by Timekeeper is off.' }
+}
+
 function Initialize-Timekeeper {
     $node = Find-TimekeeperNode
     $php = Find-TimekeeperPhp
@@ -80,7 +127,8 @@ function Initialize-Timekeeper {
         & $node.Npm ci --ignore-scripts --no-audit --no-fund
         if ($LASTEXITCODE -ne 0) { throw 'npm installation failed. Check Internet access and retry.' }
     }
-    if ($Mode -eq 'Setup' -or !(Test-Path -LiteralPath 'settings.xml')) {
+    $firstRun = !(Test-Path -LiteralPath 'settings.xml')
+    if ($firstRun -or ($Mode -eq 'Setup' -and (Read-Host 'Replace saved Discord settings? [y/N]') -in @('y','yes'))) {
         $server = Read-Host 'Paste Server ID'
         $channel = Read-Host 'Paste Channel ID'
         if ($server -notmatch '^[0-9]{17,20}$' -or $channel -notmatch '^[0-9]{17,20}$') {
@@ -90,6 +138,10 @@ function Initialize-Timekeeper {
         if (!$token.Length) { throw 'Token required.' }
         @{Server=$server; Channel=$channel; Token=$token} | Export-Clixml -LiteralPath '.\settings.xml'
         Write-Host 'Saved settings for this Windows account.'
+    }
+    if ($firstRun -or $Mode -eq 'Setup') {
+        try { Set-TimekeeperStartup ([Environment]::GetFolderPath('Startup')) }
+        catch { Write-Warning "Startup preference could not be applied. Check shell:startup. $($_.Exception.Message)" }
     }
     if ($Mode -eq 'Setup') {
         Write-Host 'Setup complete. Double-click Start.cmd to run Timekeeper.'

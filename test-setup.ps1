@@ -47,3 +47,43 @@ function Test-TimekeeperApproval {
 }
 Test-TimekeeperApproval
 Write-Host 'Runtime validation, missing packages, approval and cancellation passed.'
+
+function Test-TimekeeperStartup {
+    $folder = Join-Path ([IO.Path]::GetTempPath()) ('Timekeeper startup ' + [guid]::NewGuid().ToString('N'))
+    $null = New-Item -ItemType Directory -Path $folder
+    $path = Join-Path $folder 'Timekeeper.lnk'
+    $other = Join-Path $folder 'Timekeeper (2).lnk'
+    $shell = New-Object -ComObject WScript.Shell
+    function Read-Host { return $answer }
+    try {
+        $answer = ''
+        Set-TimekeeperStartup $folder
+        if (Test-Path -LiteralPath $path) { throw 'Startup should default to off' }
+        $existing = $shell.CreateShortcut($path)
+        $existing.TargetPath = Join-Path $PSScriptRoot 'Setup.cmd'
+        $existing.Save()
+        $answer = 'y'
+        Set-TimekeeperStartup $folder
+        $link = $shell.CreateShortcut($other)
+        if ($link.TargetPath -ne (Join-Path $PSScriptRoot 'Start.cmd') -or $link.Arguments -or $link.WindowStyle -ne 7) {
+            throw 'Invalid startup shortcut'
+        }
+        $answer = ''
+        Set-TimekeeperStartup $folder
+        $answer = 'yes'
+        Set-TimekeeperStartup $folder
+        if (@(Get-ChildItem -LiteralPath $folder).Count -ne 2) { throw 'Duplicate startup shortcut' }
+        $answer = 'N'
+        Set-TimekeeperStartup $folder
+        if ((Test-Path -LiteralPath $other) -or $shell.CreateShortcut($path).TargetPath -ne $existing.TargetPath) {
+            throw 'Startup removal failed'
+        }
+        Write-Host 'Opt-in, repeat setup, collision handling and opt-out passed.'
+    } finally {
+        foreach ($item in @($path,$other)) {
+            if (Test-Path -LiteralPath $item) { Remove-Item -LiteralPath $item }
+        }
+        [IO.Directory]::Delete($folder)
+    }
+}
+Test-TimekeeperStartup
