@@ -2,7 +2,7 @@
 
 Count up from a starting point or count down to a deadline in one Discord channel. Track multiple timers, save finished runs, celebrate personal records and browse a private calendar.
 
-**[Download Windows edition](https://github.com/crashinz/Timekeeper-Local/archive/refs/heads/main.zip)** · [Other edition](https://github.com/crashinz/Timekeeper-Hosted) · [Setup](#setup-overview)
+**[Download Windows edition](https://github.com/crashinz/Timekeeper-Local/archive/refs/heads/main.zip)** · [Timekeeper-Hosted (PHP web hosting)](https://github.com/crashinz/Timekeeper-Hosted) · [Setup](#setup-overview)
 
 ## See it in action
 
