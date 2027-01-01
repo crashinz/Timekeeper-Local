@@ -20,6 +20,16 @@ The dashboard illustration uses fictional timers and shows selected controls. Th
 | `/dashboard` | Show the shared display and its private report buttons. |
 | `/streakhelp` | Browse all 45 commands and their permissions privately. |
 
+## Shared averages and calendars across years
+
+**Average together** shows the average duration and number of completed runs for the same two people across timer names. Use `/streakstyle` to assign both people with Discord mentions, keeping each person in the same role on each timer. The detailed dashboard shows the average alongside **Best**, which stays specific to that timer.
+
+Imported runs count toward the average. The current run and manually set records do not. For example, two completed runs of 4 and 8 days give an average of 6 days. Use `/streakstatsp name:Reading` to compare the timer’s own average with the shared average privately.
+
+**Calendar** opens privately from the dashboard or with `/streakdays name:Reading`. If an active count-up began in a previous year, the calendar opens at its starting month. For a run that began in October 2026 and continued into January 2027, the first two buttons are **Oct–Dec 2026** and **Jan–Mar 2027**. Each month shows its year.
+
+To browse a specific year in calendar quarters, use `/streakdays name:Reading year:2026`.
+
 ## Setup overview
 
 ![Four steps to set up Timekeeper on Windows](docs/setup.svg)
