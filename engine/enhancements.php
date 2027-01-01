@@ -2,7 +2,7 @@
 require_once __DIR__.'/keepsakes.php';
 const SPECIAL_DAYS=[100,365,1000];
 function profileFields($t){
-    return array_intersect_key($t??[],array_flip(['emoji','theme','seasonal','bar','keyholder','wearer','keyholder_title','wearer_title','envelopes','celebration','lifetimeAward','legacyDays','legacyDates','manualBest']));
+    return array_intersect_key($t??[],array_flip(['emoji','theme','seasonal','bar','keyholder','wearer','keyholder_title','wearer_title','envelopes','celebration','lifetimeAward','legacyDays','legacyDates','legacyPair','manualBest']));
 }
 function styleTimer(&$t,$o){
     // Keep older Discord clients and saved seasonal profiles working.
@@ -16,6 +16,7 @@ function styleTimer(&$t,$o){
     }
     foreach(['theme','seasonal','bar'] as $k)if(isset($o[$k]))$t[$k]=$o[$k];
     $oldHolder=holderId($t);
+    $oldPair=timerPair($t);
     foreach(['keyholder','wearer'] as $role){
         $title=$role.'_title';
         if(isset($o[$title])){
@@ -26,6 +27,13 @@ function styleTimer(&$t,$o){
         $v=norm($o[$role]);
         if($v===''||strtolower($v)==='clear')unset($t[$role]);
         else $t[$role]=$v;
+    }
+    // Older histories had no participant IDs. Preserve their attribution before reassignment.
+    if($oldPair!==null&&timerPair($t)!==$oldPair){
+        foreach($t['history']??[] as $i=>$run){
+            if(!array_key_exists('pair',$run))$t['history'][$i]['pair']=$oldPair;
+        }
+        if(!empty($t['legacyDays']))$t['legacyPair']??=$oldPair;
     }
     if(holderId($t)!==$oldHolder)unset($t['letters'],$t['envelopes'],$t['celebration'],$t['previous']['letters'],$t['previous']['envelopes']);
 }
@@ -123,6 +131,40 @@ function syncBars($cfg,$timers,$n,$request){
         atomic($file,$cache);
     }
 }
+// Discord IDs identify members across nickname changes. Roles are ordered.
+function timerPair($t){
+    $holder=holderId($t);
+    $wearer=holderId(['keyholder'=>$t['wearer']??'']);
+    return $holder&&$wearer?[$holder,$wearer]:null;
+}
+function pairAverageLine($t,$timers){
+    $pair=timerPair($t);
+    if(!$pair)return '';
+    $count=0;$total=0;$dated=[];$batches=[];$undated=[];
+    foreach($timers as $other){
+        $owner=timerPair($other);
+        foreach($other['history']??[] as $row){
+            $saved=array_key_exists('pair',$row)?$row['pair']:$owner;
+            if($saved!==$pair)continue;
+            $total+=$row['ms'];$count++;
+        }
+        $days=$other['legacyDays']??[];
+        if(!$days||($other['legacyPair']??$owner)!==$pair)continue;
+        // Count identical imports once, preferring dated copies over plain day lists.
+        $batch=implode(',',$days);
+        if(empty($other['legacyDates'])){$undated[$batch]=$days;continue;}
+        $batches[$batch]=true;
+        foreach($other['legacyDates'] as $date){
+            $dated[$date['start'].'/'.$date['last']]=$date['days'];
+        }
+    }
+    $total+=array_sum($dated)*DAY;$count+=count($dated);
+    foreach(array_diff_key($undated,$batches) as $days){
+        $total+=array_sum($days)*DAY;$count+=count($days);
+    }
+    if(!$count)return '';
+    return '📊 Average together · '.duration($total/$count).' · '.$count.($count===1?' run':' runs');
+}
 function runTimes($t){
     return array_merge(array_column($t['history']??[],'ms'),array_map(fn($d)=>$d*DAY,$t['legacyDays']??[]));
 }
@@ -133,16 +175,17 @@ function bestLine($t,$n){
     if($gap<=0)return '🏆 **NEW PERSONAL BEST** · Previous '.duration($best);
     return '🏅 Best · '.duration($best)."\n".'To beat it · '.duration($gap,true);
 }
-function statsLines($t,$n,$stats){
+function statsLines($t,$n,$stats,$timers=null){
     $times=runTimes($t);$live=active($t,$n)&&!$t['down'];$lines=[];
     $lines[]='Completed runs · '.count($times).' ('.count($t['legacyDays']??[]).' from legacy records)';
     if($times){
         $r=max($times);$idx=array_search($r,$times,true);
         $lines[]='Longest · '.(isset($t['history'][$idx])?resultLine($t['history'][$idx]):duration($r).' · Legacy');
-        if($stats)$lines[]='Shortest · '.duration(min($times))."\nAverage · ".duration(array_sum($times)/count($times))."\nCompleted time · ".duration(array_sum($times));
+        if($stats)$lines[]='Shortest · '.duration(min($times))."\nTimer Average · ".duration(array_sum($times)/count($times))."\nCompleted time · ".duration(array_sum($times));
     }
     if(isset($t['manualBest']))$lines[]='Manual benchmark · '.duration($t['manualBest']);
     if($live)$lines[]=bestLine($t,$n);
+    if($average=pairAverageLine($t,$timers??[$t]))$lines[]=$average;
     if($stats)$lines[]='Lifetime including current · '.duration(array_sum($times)+($live?amount($t,$n):0));
     return $lines;
 }
@@ -151,7 +194,7 @@ function recordCommand(&$t,$cmd,$o,$n,$confirmed,$ask){
         $action=$o['action']??'preview';
         if($action==='remove'){
             if(!$confirmed)return $ask('Remove only the imported durations for '.label($t).'?');
-            unset($t['legacyDays'],$t['legacyDates']);
+            unset($t['legacyDays'],$t['legacyDates'],$t['legacyPair']);
         }else{
             $dated=is_file(__DIR__.'/legacy-dates.json');
             $file=__DIR__.($dated?'/legacy-dates.json':'/legacy-days.json');
@@ -165,6 +208,7 @@ function recordCommand(&$t,$cmd,$o,$n,$confirmed,$ask){
             if($action==='preview')return quiet($summary."\nUse action Apply to include these in statistics and records.");
             if(!$confirmed)return $ask($summary."\nReplace imported durations only? Check for overlap with Discord runs. Your live timer stays unchanged.");
             $t['legacyDays']=$days;
+            $t['legacyPair']=timerPair($t);
             if($dated)$t['legacyDates']=$input;else unset($t['legacyDates']);
         }
     }else{

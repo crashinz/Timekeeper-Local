@@ -1241,7 +1241,7 @@
       {
         "type": 4,
         "name": "year",
-        "description": "Calendar year in Eastern time, defaults to this year",
+        "description": "Choose a year, or omit to start at the first month of a run spanning New Year",
         "min_value": 1900,
         "max_value": 9999
       }

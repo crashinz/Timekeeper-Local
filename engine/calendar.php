@@ -21,6 +21,11 @@ function calendarPng($months,$theme,$quarter){
         }
     };
     $labels=json_decode(gzuncompress(base64_decode(CALENDAR_LABELS)),true,512,JSON_THROW_ON_ERROR);
+    // The day glyphs have no standalone zero. Extract it from the right half of 10.
+    [$width,$height,$ten]=$labels[10];
+    $zero='';$glyph=base64_decode($ten);
+    for($y=0;$y<$height;$y++)$zero.=substr($glyph,$width*($y+1)-22,22);
+    $labels[0]=[22,$height,base64_encode($zero)];
     $draw=function($label,$cx,$cy,$color,$bg)use($labels,&$rows){
         [$width,$height,$encoded]=$labels[$label];
         $mask=base64_decode($encoded);
@@ -50,7 +55,9 @@ function calendarPng($months,$theme,$quarter){
         for($i=0;$i<$height;$i++)$rows[]=str_repeat(hex2bin($base),$w);
         $box(32,$top+4,7,39,3,$accent);
         $draw($month,56+intdiv($labels[$month][0],2),$top+23,'FFFFFF',$base);
-        $draw('Q'.($quarter+1),572,$top+23,$accent,$base);
+        if(isset($m['year'])){
+            foreach(str_split($m['year']) as $i=>$digit)$draw($digit,517+24*$i,$top+23,$accent,$base);
+        }else $draw('Q'.($quarter+1),572,$top+23,$accent,$base);
         foreach(['SU','MO','TU','WE','TH','FR','SA'] as $k=>$day)$draw($day,69+$k*82,$top+77,$accent,$base);
         foreach($m['days'] as $day=>$status){
             $index=$day-1+$m['offset'];

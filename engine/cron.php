@@ -100,7 +100,7 @@ function boardPayload($timers,$n,$compact=false,$alerts=true){
     $groups=[];$count=0;$size=0;
     foreach($rows as $t){
         $color=timerColor($t,$n);
-        $line=$compact?themeIcon($t,$n).' '.statusLine($t,$n).noteLines($t,'board'):timerDetail($t,$n,$alerts);
+        $line=$compact?themeIcon($t,$n).' '.statusLine($t,$n).noteLines($t,'board'):timerDetail($t,$n,$alerts,$timers);
         if($compact&&($banner=anniversaryBanner($t,$n)))$line.="\n".$banner;
         $chunk=(isset($groups[$color])?"\n\n":'').$line;
         $length=units($chunk);

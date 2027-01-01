@@ -65,7 +65,7 @@ function upgradeLines($t,$m,$actual,$early){
     return $lines;
 }
 function monthsText($m){return $m.' month'.($m===1?'':'s');}
-function timerDetail($t,$n,$alerts=true){
+function timerDetail($t,$n,$alerts=true,$timers=null){
     $paused=isset($t['pausedAt']); $down=$t['down'];
     $theme=displayTheme($t,$n);
     $icon=themeIcon($t,$n);
@@ -90,7 +90,7 @@ function timerDetail($t,$n,$alerts=true){
         }
         $lines[]='';
         $lines[]=bestLine($t,$n);
-        $lines[]='Past runs · '.count(runTimes($t));
+        if($average=pairAverageLine($t,$timers??[$t]))$lines[]=$average;
         $earned=array_filter(SPECIAL_DAYS,fn($d)=>amount($t,$n)>=$d*DAY);
         if($earned)$lines[]='⭐ '.implode(' · ',$earned).' days';
     }

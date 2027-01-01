@@ -119,6 +119,20 @@ try{
     foreach([$reply['content'],boardPayload($s['timers'],$n)['embeds'][0]['description'],$invoke('streak',$name)['data']['embeds'][0]['description']] as $text){
         expect(str_contains($text,'Keyholder · '.$member)&&str_contains($text,'Wearer · '.$wearer),'both roles shown');
     }
+    $pairTimer=$s['timers']['sample'];
+    $other=['name'=>'Another','keyholder'=>$memberId,'wearer'=>'987654321012345678',
+        'history'=>[['ms'=>5*DAY]],'removed'=>true,'manualBest'=>100*DAY,'legacyDays'=>[10,50,15]];
+    $different=array_replace($other,['keyholder'=>'111111111111111111','history'=>[['ms'=>200*DAY]]]);
+    $pairTimers=[$pairTimer,$other,$different];
+    $average='Average together · 20d 0h 0m 0s · 4 runs';
+    expect(str_contains(boardPayload($pairTimers,$n)['embeds'][0]['description'],$average),'pair average with repeated import, archived run, different holder');
+    expect(str_contains(pairAverageLine($pairTimer,[$pairTimer]),'25d 0h 0m 0s'),'imported days');
+    $closed=archiveRuns($pairTimer,$n);
+    expect($closed[0]['pair']===timerPair($pairTimer),'snapshot pair on stop');
+    $shift=$other;
+    styleTimer($shift,['wearer'=>'111111111111111111']);
+    expect(pairAverageLine($shift,[$shift])===''&&str_contains(pairAverageLine($pairTimer,[$shift]),'4 runs'),'history follows original pair');
+    $before['legacyPair']=timerPair($pairTimer);
     $invoke('streakstyle',$name+['wearer'=>'clear']);
     expect($s['timers']['sample']===$before,'independent clear');
     $invoke('streakstyle',$name+['theme'=>'lock','keyholder'=>'Tester']);
@@ -133,6 +147,27 @@ try{
         expect($file==='calendar-2024-q'.($q+1).'.png'&&$msg['data']['embeds'][0]['image']['url']==='attachment://'.$file,'quarter image link');
         expect(getimagesizefromstring($png)[0]===630&&strlen($png)<500000&&count($calendar['months'])===3,'valid calendar PNG');
     };
+    $rollover=stamp('2027-01-01 12:00');
+    $cross=fixture('2026-10-30 23:18:18');
+    $crossState=['timers'=>['sample'=>$cross]];
+    $startPage=historyReport($cross,'streakdays',null,$rollover);
+    expect(array_keys($startPage['calendar']['months'])===['October','November','December'],'open at October after New Year');
+    expect($startPage['calendar']['months']['October']['days'][30]==='🟨','highlight start');
+    $jump=$startPage['data']['components'][0]['components'][1];
+    expect($jump['label']==='Jan–Mar 2027','next calendar year');
+    $press=['type'=>3,'data'=>['custom_id'=>$jump['custom_id']],'message'=>['flags'=>64]];
+    $janPage=boardAction($crossState,$press,$cfg,$rollover);
+    expect($janPage['type']===7&&$janPage['calendar']['months']['January']['days'][1]==='🟦','private next year');
+    $press['message']['flags']=0;
+    expect(boardAction($crossState,$press,$cfg,$rollover)['type']!==7,'cannot edit public board');
+    $nov=historyReport(fixture('2026-11-30 18:00'),'streakdays',null,$rollover);
+    expect($nov['calendar']['months']['January']['year']==='2027','year changes inside page');
+    [$pageBody,$image,$filename]=calendarUpload($nov,$nov['calendar']);
+    expect($filename==='calendar-2026-11.png'&&getimagesizefromstring($image)[0]===630,'cross-year attachment');
+    $leap=historyReport(fixture('2023-12-31 15:00'),'streakdays',null,stamp('2024-03-01 13:00'));
+    expect($leap['calendar']['months']['February']['days'][29]==='🟩','leap day');
+    $long=runCalendar($cross,runsForDisplay($cross,$rollover),stamp('2030-10-01'),7);
+    expect(count($long['data']['components'][0]['components'])===5,'multi-year navigation fits');
     $firstPage=$invoke('streakdays',$name+['year'=>2024],false);
     $checkPng($firstPage,0);
     $grid=$invoke('streakdays',$name+['year'=>2024],false)['data'];

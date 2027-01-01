@@ -60,14 +60,14 @@ function keyMessage(&$t,$cmd,$o,$user,$n,$prefs,$confirmed,$ask){
     $t['letters'][$slot]=['author'=>$user,'text'=>$text];
     return quiet('Saved for '.label($t).' · '.$where.'.');
 }
-function themePreview($t,$o,$n,$alerts){
+function themePreview($t,$o,$n,$alerts,$timers=null){
     if(!active($t,$n))return quiet('Pick an active timer.');
     $out=['flags'=>64,'allowed_mentions'=>['parse'=>[]],'embeds'=>[]];
     foreach(THEMES as $key=>$title){
         if(isset($o['theme'])&&$o['theme']!==$key)continue;
         $copy=$t;$copy['seasonal']=false;$copy['theme']=$key;$copy['bar']=$o['bar']??'auto';
         if(!$copy['down']&&$copy['bar']==='locks')return quiet('The locks bar requires a countdown.');
-        if(isset($o['theme']))$body=timerDetail($copy,$n,$alerts);
+        if(isset($o['theme']))$body=timerDetail($copy,$n,$alerts,$timers);
         else{
             $pct=$t['down']?countdownPercent($t,$n):calendarInfo($t,$n)[3];
             $body=themeIcon($copy,$n).' '.label($copy).' · '.duration(amount($t,$n),$t['down'])."\n".progressLine($copy,$n,$pct);

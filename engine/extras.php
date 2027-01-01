@@ -58,7 +58,13 @@ function nextLifetime($level){
 function historyReport($t,$cmd,$year,$n){
     $runs=runsForDisplay($t,$n);
     $lines=[label($t)];
-    if($cmd==='streakdays')return dayGrid($t,$runs,$year,$n);
+    if($cmd==='streakdays'){
+        $current=(int)eastern($n)->format('Y');
+        if($year===null&&active($t,$n)&&!$t['down']&&
+            (int)eastern($t['started']??$t['target'])->format('Y')<$current)
+            return runCalendar($t,$runs,$n,0);
+        return dayGrid($t,$runs,$year??$current,$n);
+    }
     if($cmd==='streaktop'){
         usort($runs,fn($a,$b)=>$b['ms']<=>$a['ms']);
         foreach(array_slice($runs,0,5) as $k=>$r){
@@ -84,11 +90,35 @@ function historyReport($t,$cmd,$year,$n){
     $lines[]="\n*Each run earns each tier once. Undated runs only count toward day totals and day awards.*";
     return privateCard(implode("\n",$lines),'🏅 Achievement cabinet');
 }
-function dayGrid($t,$runs,$year,$n,$quarter=null){
+function runCalendar($t,$runs,$n,$page){
+    $origin=eastern($t['started']??$t['target'])->modify('first day of this month')->setTime(0,0);
+    $today=eastern($n);
+    $months=12*((int)$today->format('Y')-(int)$origin->format('Y'))+(int)$today->format('n')-(int)$origin->format('n');
+    $last=intdiv($months,3);
+    if($page<0||$page>$last)return quiet('Reopen the calendar.');
+    $start=$origin->modify('+'.(3*$page).' months');
+    $out=dayGrid($t,$runs,(int)$start->format('Y'),$n,intdiv((int)$start->format('n')-1,3),$start);
+    $hash=boardKey($t['name'],$t);
+    $buttons=[];
+    // At most five buttons, including shortcuts to the start and current month.
+    $pages=$last<5?range(0,$last):array_unique([0,max(0,$page-1),$page,min($last,$page+1),$last]);
+    foreach($pages as $p){
+        $from=$origin->modify('+'.(3*$p).' months');
+        $to=$from->modify('+2 months');
+        $title=$from->format($from->format('Y')===$to->format('Y')?'M':'M Y').'–'.$to->format('M Y');
+        $buttons[]=['type'=>2,'style'=>$p===$page?1:2,'label'=>$title,'disabled'=>$p===$page,
+            'custom_id'=>"board:runmonths:$hash:$p"];
+    }
+    $out['data']['components']=[['type'=>1,'components'=>$buttons]];
+    return $out;
+}
+function dayGrid($t,$runs,$year,$n,$quarter=null,$window=null){
     $today=eastern($n);
     if($year>(int)$today->format('Y'))return quiet('Choose this year or an earlier year.');
     $jan=$today->setDate($year,1,1)->setTime(0,0);
-    $limit=$jan->modify('+1 year');
+    $quarter??=$year==(int)$today->format('Y')?intdiv((int)$today->format('n')-1,3):0;
+    $pageStart=$window??$jan->modify('+'.(3*$quarter).' months');
+    $limit=$window?$window->modify('+3 months'):$jan->modify('+1 year');
     $marked=[];$transitions=[];$first=null;$last=null;
     foreach($runs as $r){
         if($r['start']===null||!$r['ms'])continue;
@@ -101,22 +131,22 @@ function dayGrid($t,$runs,$year,$n,$quarter=null){
         $a=eastern($r['status']==='Imported'?$r['start']:$r['end']-$r['ms'])->setTime(0,0);
         $b=eastern($r['end']-1)->setTime(0,0);
         $first=$first?min($first,$a):$a;$last=$last?max($last,$b):$b;
-        for($day=max($jan,$a);$day<=$b&&$day<$limit&&$day<=$today;$day=$day->modify('+1 day'))$marked[$day->format('m-d')]=true;
+        for($day=max($window??$jan,$a);$day<=$b&&$day<$limit&&$day<=$today;$day=$day->modify('+1 day'))$marked[$day->format('Y-m-d')]=true;
     }
-    $text=label($t).' · '.count($marked)." days with locked time\n";
+    $text=label($t).' · '.count($marked)." days with locked time".($window?" on this page":"")."\n";
     $text.="🟩 Locked   ⬛ Unlocked (inferred)   ⬜ Unknown / Future\n🟨 Transition day (start or end)   🟦 Today\n";
     $summary=$text;$months=[];
-    $quarter??=$year==(int)$today->format('Y')?intdiv((int)$today->format('n')-1,3):0;
-    for($m=1+3*$quarter;$m<=3+3*$quarter;$m++){
-        $start=$jan->setDate($year,$m,1);
-        $text.="\n**".$start->format('F')."**\n```\n  Su  Mo  Tu  We  Th  Fr  Sa\n";
+    for($m=0;$m<3;$m++){
+        $start=$pageStart->modify("+$m months");
+        $text.="\n**".$start->format($window?'F Y':'F')."**\n```\n  Su  Mo  Tu  We  Th  Fr  Sa\n";
         $offset=(int)$start->format('w');
         $months[$start->format('F')]=['offset'=>$offset,'days'=>[]];
+        if($window)$months[$start->format('F')]['year']=$start->format('Y');
         $text.=str_repeat('    ',$offset);
         for($d=1;$d<=(int)$start->format('t');$d++){
-            $date=$jan->setDate($year,$m,$d);
+            $date=$start->setDate((int)$start->format('Y'),(int)$start->format('n'),$d);
             if($d>1&&($offset+$d-1)%7===0)$text.="\n";
-            $marker=isset($marked[$date->format('m-d')])?'🟩':($first&&$date>=$first&&$date<=$last&&$date<=$today?'⬛':'⬜');
+            $marker=isset($marked[$date->format('Y-m-d')])?'🟩':($first&&$date>=$first&&$date<=$last&&$date<=$today?'⬛':'⬜');
             $key=$date->format('Y-m-d');
             if($date<=$today&&isset($transitions[$key]))$marker='🟨';
             if($key===$today->format('Y-m-d')){
@@ -130,13 +160,15 @@ function dayGrid($t,$runs,$year,$n,$quarter=null){
     }
     $todayLine=isset($todayStatus)?"🟦 Today · ".$today->format('M j')." · ".$todayStatus."\n":'';
     $text.=$todayLine;
-    $out=privateCard($text."\n*Eastern dates. Imported runs mark the first and last locked days in yellow. Pauses and edits can shift dates.*","📅 $year · Annual calendar");
+    $heading=$window?$pageStart->format('M Y').' – '.$pageStart->modify('+2 months')->format('M Y').' · Current run':"$year · Annual calendar";
+    $out=privateCard($text."\n*Eastern dates. Imported runs mark the first and last locked days in yellow. Pauses and edits can shift dates.*","📅 $heading");
     // Older storage handlers continue to receive the plain text response.
     if(function_exists('calendarUpload')&&is_file(__DIR__.'/calendar.php')){
-        $out['calendar']=['months'=>$months,'theme'=>displayTheme($t,$n),'quarter'=>$quarter,'year'=>$year,
+        $out['calendar']=['months'=>$months,'theme'=>displayTheme($t,$n),'quarter'=>$quarter,'year'=>$year,'startMonth'=>$window?->format('Y-m'),
             'summary'=>$summary.$todayLine.'*Eastern dates · Yellow marks the first and last locked days of imported runs. Pauses and edits can shift dates.*'];
     }
     $buttons=[];
+    if($window)return $out;
     $hash=substr(versionOf($t['name']),0,24);
     foreach(['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'] as $q=>$title)
         $buttons[]=['type'=>2,'style'=>$q===$quarter?1:2,'label'=>$title,'disabled'=>$q===$quarter,
@@ -165,6 +197,19 @@ function boardAction(&$s,$i,$cfg,$n){
     $data=$i['data'];$user=$i['member']['user']['id']??'';
     $parts=explode(':',$data['custom_id']);
     $action=$parts[1]??'';
+    if($action==='runmonths'){
+        if($i['type']!==3||!(($i['message']['flags']??0)&64)||count($parts)!==4||
+            !preg_match('/^[0-9]{1,5}$/D',$parts[3]))return quiet('Reopen the calendar.');
+        foreach($s['timers'] as $timer){
+            if(!active($timer,$n)||$timer['down']||boardKey($timer['name'],$timer)!==$parts[2])continue;
+            $out=runCalendar($timer,runsForDisplay($timer,$n),$n,(int)$parts[3]);
+            if(!isset($out['data']['embeds']))return $out;
+            unset($out['data']['flags']);
+            $out['type']=7;
+            return $out;
+        }
+        return quiet('Timer changed. Reopen the calendar.');
+    }
     if($action==='quarter'){
         // Only edit the private calendar, never the public dashboard.
         if($i['type']!==3||!(($i['message']['flags']??0)&64)||count($parts)!==5||

@@ -57,7 +57,7 @@ function interaction($i,$cfg){
 function calendarUpload($message,$calendar){
     require_once __DIR__.'/calendar.php';
     $png=calendarPng($calendar['months'],$calendar['theme'],$calendar['quarter']);
-    $filename='calendar-'.$calendar['year'].'-q'.($calendar['quarter']+1).'.png';
+    $filename='calendar-'.($calendar['startMonth']??($calendar['year'].'-q'.($calendar['quarter']+1))).'.png';
     $embed=&$message['data']['embeds'][0];
     $embed['description']=$calendar['summary'];
     $embed['image']=['url'=>'attachment://'.$filename];

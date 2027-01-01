@@ -40,7 +40,7 @@ function configCommands(){
 function versionOf($t){return hash('sha256',json_encode($t,JSON_THROW_ON_ERROR));}
 function archiveRuns($t,$n){
     $h=$t['history']??[];
-    if(active($t,$n)&&!$t['down'])array_unshift($h,['end'=>$n,'ms'=>amount($t,$n),'started'=>$t['started']??$t['target']]);
+    if(active($t,$n)&&!$t['down'])array_unshift($h,['pair'=>timerPair($t),'end'=>$n,'ms'=>amount($t,$n),'started'=>$t['started']??$t['target']]);
     return $h;
 }
 function listing($rows,$page,$title){
@@ -174,11 +174,11 @@ function executeCommand(&$state,$i,$cfg,$n){
     if($cmd==='streakrestore')return restoreTimerData($state,$o['backup']??null,$confirmed,$ask,$n);
     if($name==='')return quiet('Enter a timer name.');
     if(!$t&&$cmd!=='setstreak')return quiet('Unknown timer. Try /streaks.');
-    if(in_array($cmd,EXTRA_REPORTS,true))return historyReport($t,$cmd,$o['year']??(int)eastern($n)->format('Y'),$n);
+    if(in_array($cmd,EXTRA_REPORTS,true))return historyReport($t,$cmd,$o['year']??null,$n);
     if($cmd==='envelope')return envelopeCommand($timers[$key],$o,$user,$n,$confirmed,$ask);
     if(in_array($cmd,MESSAGE_COMMANDS,true))return keyMessage($timers[$key],$cmd,$o,$user,$n,preferences($state),$confirmed,$ask);
     if($cmd==='streakyear')return yearReview($t,$o['year']??(int)eastern($n)->format('Y'),$n);
-    if($cmd==='streakpreview')return themePreview($t,$o,$n,preferences($state)['anniversaries']);
+    if($cmd==='streakpreview')return themePreview($t,$o,$n,preferences($state)['anniversaries'],$timers);
     if($cmd==='streakcalendar')return calendarCard($t,$n);
     if(in_array($cmd,['streakbest','streaklegacy'],true))return recordCommand($timers[$key],$cmd,$o,$n,$confirmed,$ask);
     if(($o['bar']??'')==='locks'&&!($cmd==='setstreak'?$o['direction']==='down':!empty($t['down'])))return quiet('Locks to key is for countdowns. Try Metallic for a count-up.');
@@ -251,14 +251,14 @@ function executeCommand(&$state,$i,$cfg,$n){
     if(in_array($cmd,['streak','streakstats','streakrecord'],true)){
         if($cmd==='streak'&&!empty($t['removed']))return quiet('Timer removed. Try /streakhistory.');
         if($cmd==='streak'&&active($t,$n)){
-            $detail=timerDetail($t,$n,preferences($state)['anniversaries']);
+            $detail=timerDetail($t,$n,preferences($state)['anniversaries'],$timers);
             return reply(view($detail,'⏱️ Timekeeper',timerColor($t,$n)));
         }
         $running=active($t,$n)&&!$t['down'];
         $lines=[empty($t['removed'])?statusLine($t,$n):label($t)];
         if($running)$lines[]='Started '.when($t['started']??$t['target']);
         if(active($t,$n)&&$t['down']&&!isset($t['pausedAt']))$lines[]='Finishes '.when($t['target']);
-        $lines=array_merge($lines,statsLines($t,$n,$cmd==='streakstats'));
+        $lines=array_merge($lines,statsLines($t,$n,$cmd==='streakstats',$timers));
         return card(implode("\n\n",$lines),match($cmd){'streakstats'=>'📊 Statistics','streakrecord'=>'🏆 Record',default=>'⏱️ Timer'});
     }
     if($cmd==='setstreak'||$cmd==='editstreak'){
